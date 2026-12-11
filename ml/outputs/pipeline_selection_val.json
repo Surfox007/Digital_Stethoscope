@@ -1,0 +1,17 @@
+{
+ "0 dB": {
+  "U-Net only": 6.35623029672066,
+  "U-Net + band limit": 6.560579818040023,
+  "spectral suppression -> U-Net": 3.600954947858462
+ },
+ "5 dB": {
+  "U-Net only": 10.596845016631676,
+  "U-Net + band limit": 10.931322984957385,
+  "spectral suppression -> U-Net": 6.417818350326571
+ },
+ "10 dB": {
+  "U-Net only": 14.544501903143857,
+  "U-Net + band limit": 15.230295582604931,
+  "spectral suppression -> U-Net": 8.593192468851447
+ }
+}

@@ -1,0 +1,764 @@
+\documentclass[12pt,a4paper]{report}
+
+% ---------------- Page and fonts (CSE 3200 template) ----------------
+\usepackage[top=1.2in,bottom=1.0in,left=1.2in,right=1.0in]{geometry}
+\usepackage{mathptmx}            % Times Roman
+\usepackage[T1]{fontenc}
+\usepackage{setspace}
+\onehalfspacing
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{subcaption}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{figures/}}
+\setlist{itemsep=2pt,topsep=4pt}
+
+% Prefer mixing text and figures on every page rather than diagram-only float pages
+\renewcommand{\topfraction}{0.55}
+\renewcommand{\bottomfraction}{0.55}
+\renewcommand{\textfraction}{0.30}
+\renewcommand{\floatpagefraction}{0.95}
+
+% No line-break hyphenation anywhere
+\hyphenpenalty=10000
+\exhyphenpenalty=10000
+\emergencystretch=3em
+
+% No header and no footer on any page
+\pagestyle{empty}
+\makeatletter
+\let\ps@plain\ps@empty
+\makeatother
+
+% Captions: 11 pt, normal, centred; figure caption below, table caption above
+\captionsetup{font={small,stretch=1.2},labelfont=normal,justification=centering,skip=6pt}
+\captionsetup[table]{position=top}
+% Short description printed under a figure caption
+\newcommand{\figdesc}[1]{\par\vspace{2pt}{\small\setstretch{1.2}#1\par}}
+
+% Chapter heading: "CHAPTER I" (14 pt bold) and the name (16 pt bold), both centred
+\makeatletter
+\def\@makechapterhead#1{%
+  \vspace*{0pt}{\centering\normalfont
+    {\fontsize{14}{21}\selectfont\bfseries CHAPTER \Roman{chapter}\par}\vspace{12pt}
+    {\fontsize{16}{24}\selectfont\bfseries #1\par}\vspace{24pt}}}
+\def\@makeschapterhead#1{%
+  \vspace*{0pt}{\centering\normalfont
+    {\fontsize{16}{24}\selectfont\bfseries #1\par}\vspace{24pt}}}
+% Contents entry for a chapter: "CHAPTER I   Introduction"
+\def\@chapter[#1]#2{\refstepcounter{chapter}%
+  \addcontentsline{toc}{chapter}{\protect\makebox[3.1cm][l]{CHAPTER \Roman{chapter}}#1}%
+  \addtocontents{lof}{\protect\addvspace{8\p@}}\addtocontents{lot}{\protect\addvspace{8\p@}}%
+  \@makechapterhead{#2}\@afterheading}
+% Section 14 pt bold, subsection 12 pt bold, space before 12 pt and after 6 pt
+\renewcommand\section{\@startsection{section}{1}{\z@}{12pt}{6pt}{\normalfont\fontsize{14}{21}\selectfont\bfseries}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}{12pt}{6pt}{\normalfont\normalsize\bfseries}}
+\renewcommand\subsubsection{\@startsection{subsubsection}{3}{\z@}{8pt}{4pt}{\normalfont\normalsize\bfseries}}
+\renewcommand\contentsname{Contents}
+\renewcommand\bibname{References}
+\makeatother
+
+\input{generated/numbers.tex}
+
+% Screenshot slot: shows the image if it exists, otherwise a labelled empty frame
+\newcommand{\screenshot}[2]{%
+  \IfFileExists{figures/#1}{\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.5pt}\fbox{\includegraphics[width=\textwidth]{#1}}}{%
+    \fbox{\parbox[c][6.8cm][c]{0.9\textwidth}{\centering\small\color{gray}
+      Phone screenshot\\ \texttt{\detokenize{#1}}}}}}
+
+\begin{document}
+
+% ======================= TOP PAGE =======================
+\begin{titlepage}
+\centering
+{\fontsize{14}{21}\selectfont CSE 3200: System Development Project\par}
+\vspace{6pt}
+{\fontsize{18}{27}\selectfont\bfseries\scshape Wireless Digital Stethoscope\par}
+\vspace{36pt}
+{\fontsize{14}{21}\selectfont By\par}
+\vspace{36pt}
+{\fontsize{14}{21}\selectfont\bfseries Mehrab Hossen Sakal\par}
+{\fontsize{14}{21}\selectfont Roll: 2207066\par}
+\vspace{12pt}
+{\fontsize{14}{21}\selectfont \&\par}
+\vspace{12pt}
+{\fontsize{14}{21}\selectfont\bfseries Md. Abu Sufian\par}
+{\fontsize{14}{21}\selectfont Roll: 2207072\par}
+\vspace{40pt}
+\includegraphics[width=1.14in,height=1.0in,keepaspectratio]{kuet_logo.png}\par
+\vfill
+{\setstretch{1.2}
+Department of Computer Science and Engineering\\
+Khulna University of Engineering \& Technology\\
+Khulna 9203, Bangladesh\\
+December, 2026\par}
+\end{titlepage}
+
+% ======================= TITLE PAGE =======================
+\begin{titlepage}
+\pagenumbering{roman}
+\addcontentsline{toc}{chapter}{Title Page}
+\centering
+{\fontsize{18}{27}\selectfont\bfseries Wireless Digital Stethoscope\par}
+\vspace{40pt}
+By\par
+\vspace{24pt}
+{\bfseries Mehrab Hossen Sakal\par}
+Roll: 2207066\par
+\vspace{6pt}
+\&\par
+\vspace{6pt}
+{\bfseries Md. Abu Sufian\par}
+Roll: 2207072\par
+\vspace{48pt}
+\begin{flushleft}
+{\bfseries Supervisor:}\par
+\hspace*{0.8in}\begin{minipage}[t]{3.4in}
+{\bfseries Dr. Md. Milon Islam}\\
+Assistant Professor\\
+Department of Computer Science and Engineering\\
+Khulna University of Engineering \& Technology
+\end{minipage}\hfill
+\begin{minipage}[t]{1.5in}\centering
+\vspace{36pt}\rule{1.4in}{0.4pt}\\ Signature
+\end{minipage}
+\end{flushleft}
+\vfill
+Department of Computer Science and Engineering\\
+Khulna University of Engineering \& Technology\\
+Khulna 9203, Bangladesh\\
+December, 2026\par
+\end{titlepage}
+
+\pagenumbering{roman}
+\setcounter{page}{2}
+
+% ======================= ACKNOWLEDGMENT =======================
+\chapter*{Acknowledgment}
+\addcontentsline{toc}{chapter}{Acknowledgment}
+All the praise to the almighty Allah, whose blessing and mercy helped us complete this project. We are deeply indebted to our supervisor, Dr.\ Md.\ Milon Islam, for providing us with his invaluable guidance,for his patience with our many questions, and for his honest feedback on the hardware, the firmware and the app. We are also thankful to the team behind the SPRSound database for making their datasets open source. Without the datasets it might not be possible to train train the models properly. We also thank our classmates and the Department of Computer Science and Engineering, KUET, for the support and the lab time.
+
+\vspace{36pt}
+\begin{flushright}\bfseries Authors\end{flushright}
+
+% ======================= ABSTRACT =======================
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+Lung auscultation is the initial screening method for respiratory diseases. Digital stethoscopes provide the opportunity of this auscultation along with recording, replay, and consultation from remote places without being present physically. However, broadband electrical hiss and noise masking the subtle breath sounds, wheezes, and crackles, makes the auscultation difficult for cheap digital prototypes that are made with microphone modules and microconroller. Existing low-cost systems sometimes uses simple filters that degrade overlapping lung frequencies or delegate deep-learning denoising to desktop computers and cloud servers. To address this gap, we present an offline wireless digital stethoscope that pairs an INMP441 I\textsuperscript{2}S digital MEMS microphone and an ESP32-S3 (streaming 20 s of 16 kHz 16-bit PCM audio over Wi-Fi) with an Android application. On the phone, recordings undergo 45 Hz Butterworth high-pass filtering, 512-point STFT analysis, time--frequency masking via a 1.58M-parameter U-Net deployed with ONNX Runtime Mobile, and 70 Hz--2.5 kHz lung-band reconstruction, with raw-versus-cleaned waveform, spectrogram, and PPG/breathing envelope views. Trained on \DataRecordings{} patient-split SPRSound recordings (\DataPatients{} patients) mixed with synthetic electrical noise, the pipeline raises lung-band SI-SDR from \DenNoisyFive{} dB to \DenAppFive{} dB (\DenGainFive{} dB gain) at 5 dB SNR across \TestRecordings{} unseen test recordings (\TestPatients{} patients), runs in \TimeDenoise{} s on CPU, and achieves $-17.1$ dB on-device attenuation.
+
+% ======================= CONTENTS =======================
+\cleardoublepage
+\begingroup
+\setstretch{1.3}
+\tableofcontents
+\listoftables
+\listoffigures
+\endgroup
+
+\cleardoublepage
+\pagenumbering{arabic}
+
+% ======================= CHAPTER I =======================
+\chapter{Introduction}
+
+\section{Introduction}
+Listening to the chest is one of the oldest and cheapest ways to check the lungs. Pneumonia, asthma, bronchitis and chronic obstructive pulmonary disease all change the sound of breathing, and doctors listen for two kinds of abnormal sound in particular: wheezes, which are continuous musical tones, and crackles, which are short popping sounds \cite{huang2023review}. The acoustic stethoscope has done this job for two centuries, but it depends entirely on the ear and memory of the person using it, and students and junior doctors often disagree about what they hear \cite{kim2022coming}.
+
+Digital stethoscopes can record the sound, show it as a picture and send it to someone else \cite{kim2022coming,lakhe2016}. A recording is only useful, though, if it is clean enough to hear the breath. The proposed system brings a digital stethoscope that a student project can build together with an app that removes the electrical noise of the device on an ordinary Android phone.
+
+\section{Background and Problem Statement}
+Three problems shaped this project.
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Cost.} Commercial digital stethoscopes cost far more than most clinics and students in Bangladesh can pay, and many rely on a cloud service \cite{kim2022coming}.
+  \item \textbf{Electrical noise.} A cheap electret microphone, its amplifier and the analog to digital converter of a microcontroller add a steady hiss \cite{zauli2023}. In our first prototype the hiss was audible even with the microphone covered, and Wi-Fi transmissions from the same board added a buzz.
+  \item \textbf{Noise overlaps the breath.} The hiss covers the same frequencies as breath sounds, so a plain filter cannot remove it without also removing the breathing \cite{emmanouilidou2017,huang2023review}.
+\end{itemize}
+
+\section{Objectives}
+\begin{itemize}[leftmargin=1.5em]
+  \item Build a portable wireless stethoscope using an ESP32-S3 for capturing lung sound
+  \item Write firmware that captures the audio and streams it to a phone over Wi-Fi.
+  \item Train a U-Net denoiser that removes background and residual noise on the phone and test it.
+
+\end{itemize}
+
+\section{Scope}
+The project covers the hardware, the ESP32-S3 firmware, the Android app and the training of the denoiser. The main tools were Arduino with the ESP32 core for the firmware \cite{espressif}, Java with Material Components for the app, ONNX Runtime Mobile to run the model on the phone \cite{onnxruntime}, and Python with PyTorch \cite{pytorch} for training. Matplotlib was used for the figures. Audio can come from the device or from an uploaded file (WAV, MP3, M4A, OGG or FLAC), so the software can be used and tested even without the hardware.
+
+\section{Unfamiliarity of the Solution}
+Most low cost stethoscope projects stop at recording and filtering the sound \cite{su2025,murtiadi2026}, and most deep learning denoisers for body sounds are tested on a computer rather than inside a phone app \cite{ali2023,shuvo2025}. We did not find an earlier student design that combines a digital I2S Wi-Fi stethoscope, an on-device U-Net denoiser trained on realistic background and electrical noise, and interactive raw-versus-cleaned spectrogram and PPG/breathing envelope comparison running offline on the phone.
+
+\section{Project Planning and Work Distribution}
+The work was planned over a 12 week semester. Figure~\ref{fig:gantt} shows the schedule. Several phases overlapped: hardware design, medical certification, and data collection progressed in parallel while the device design was refined, the noise cancelation model was trained, and the mobile app was developed.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.90\textwidth]{12_project_gantt.png}
+  \caption{Project schedule}
+  \label{fig:gantt}
+\end{figure}
+
+\newpage
+Table~\ref{tab:work} lists the seven main tasks and how they were distributed between the two team members.
+
+\begin{table}[H]
+  \centering
+  \small
+  \caption{Work distribution}
+  \label{tab:work}
+  \begin{tabularx}{\textwidth}{@{}Xcc@{}}
+  \toprule
+  \textbf{Task} & \textbf{Mehrab Hossen Sakal} & \textbf{Md. Abu Sufian} \\ \midrule
+  Literature review & \checkmark & \checkmark \\
+  Design hardware & \checkmark & -- \\
+  Medical Certification & -- & \checkmark \\
+  Data Collection & \checkmark & \checkmark \\
+  Change Device design & \checkmark & -- \\
+  Training Noise Cancelation model & -- & \checkmark \\
+  Creating Mobile App & \checkmark & -- \\ \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Applications of the Work}
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Primary care and rural clinics.} Record, clean and keep lung sounds without internet access \cite{lakhe2016}.
+  \item \textbf{Medical teaching.} Compare raw and cleaned sounds and look at their spectrogram.
+  \item \textbf{Follow up.} Keep recordings for each patient and compare visits over time.
+  \item \textbf{Remote advice.} A clean recording can be sent to a specialist for diagnosis \cite{muhammad2024}.
+\end{itemize}
+
+\section{Organization of the Project}
+The remainder of this report is organized into six chapters followed by an appendix. Chapter~II reviews related works on digital stethoscope hardware, respiratory and body-sound denoising, and automated lung sound analysis, and compares existing solutions with the proposed system. Chapter~III presents the methodology, detailing the overall framework, hardware design, ESP32-S3 firmware, Android application workflow, signal processing pipeline, and U-Net model training. Chapter~IV describes the experimental setup, dataset preparation, evaluation metrics, implementation details, and quantitative and qualitative results. Chapter~V discusses societal, health, environmental, safety, ethical, legal, and cultural considerations. Chapter~VI maps the project to complex engineering problem and activity attributes, while Chapter~VII summarizes the findings, notes current limitations, and outlines future work. Finally, Appendix~A provides the clinical evaluation form for physician feedback.
+
+
+% ======================= CHAPTER II =======================
+\chapter{Related Works}
+
+\section{Introduction}
+The work related to this project falls into three groups: digital stethoscope hardware, noise removal for body sounds, and automatic analysis of lung sounds, which depends on clean recordings. This chapter looks at each group and then compares them with our project.
+
+\section{Related Works}
+\subsection{Digital stethoscope hardware}
+Lakhe et al.\ built a low cost digital stethoscope with an electret microphone that connects to a mobile phone for telemedicine \cite{lakhe2016}. Wu et al.\ placed a condenser microphone inside a stethoscope head and found that surrounding it with cork reduced noise \cite{wu2022}. Zauli et al.\ compared MEMS, electret and piezoelectric microphones for auscultation and found large differences in noise and frequency response \cite{zauli2023}. Su et al.\ streamed breath sounds at 8 kHz from an STM32 with an ESP8266 Wi-Fi module to a web page \cite{su2025}, and Murtiadi et al.\ used an ESP32 with a MAX9814 microphone and an OLED display \cite{murtiadi2026}. Zhang et al.\ connected a stethoscope costing about five dollars to a Raspberry Pi Zero \cite{zhang2023lowcost}. Kim et al.\ describe how digital and wearable stethoscopes are changing auscultation \cite{kim2022coming}.
+
+\subsection{Noise removal}
+Classical spectral subtraction and Wiener filtering estimators struggle to suppress non-stationary noise without distorting overlapping speech or breath components \cite{wang2018}. Deep learning now dominates speech enhancement, mostly by predicting a mask over the spectrogram \cite{wang2018}, often with a U-Net \cite{ronneberger2015}. For body sounds, Emmanouilidou et al.\ suppressed noise in recordings of children made in noisy field clinics \cite{emmanouilidou2017}, Ali et al.\ removed lung sounds and hospital noise from heart recordings with a U-Net variant called LU-Net \cite{ali2023}, and Shuvo et al.\ combined a U-Net with a transformer to denoise lung sounds \cite{shuvo2025}.
+
+\subsection{Lung sound analysis}
+The ICBHI 2017 database \cite{rocha2019} and the SPRSound paediatric database \cite{zhang2022sprsound} are the main open collections of lung sounds. Recent studies use these datasets to classify crackles and wheezes with spectrogram transformers \cite{bae2023} and contrastive deep clustering \cite{chu2025}, as surveyed by Huang et al.\ \cite{huang2023review}. Tzeng et al.\ showed that such analysis works much better when the audio is cleaned first \cite{tzeng2025}, which is one more reason to remove noise on the device side.
+
+\section{Discussion}
+Table~\ref{tab:related} compares our proposed system with the closest systems. None of them combines an INMP441 I2S Wi-Fi stethoscope with an on-device U-Net denoiser trained on realistic background and electrical noise, paired with offline raw-versus-cleaned spectrogram and PPG/breathing envelope inspection.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{Comparison with related systems}
+  \label{tab:related}
+  \begin{tabularx}{\textwidth}{@{}p{3.2cm}p{2.0cm}Xp{2.3cm}@{}}
+  \toprule
+  \textbf{System} & \textbf{Link} & \textbf{Noise removal} & \textbf{Runs on} \\ \midrule
+  Lakhe et al.\ \cite{lakhe2016} & Phone cable & Adaptive line enhancer & Phone \\
+  Su et al.\ \cite{su2025} & Wi-Fi & Wavelet & Server \\
+  Murtiadi et al.\ \cite{murtiadi2026} & Display & Filtering & ESP32 \\
+  Shuvo et al.\ \cite{shuvo2025} & None & U-Net with transformer & Computer \\
+  \textbf{Proposed System} & \textbf{Wi-Fi} & \textbf{U-Net trained on electrical noise} & \textbf{Android phone} \\ \bottomrule
+  \end{tabularx}
+\end{table}
+
+In summary, existing low-cost digital stethoscope prototypes either rely on simple filtering that leaves overlapping electrical hiss intact, or require a desktop computer or cloud server for deep-learning denoising. Our system bridges this gap by pairing an INMP441 I2S digital microphone over a local ESP32-S3 Wi-Fi in a self-contained clinical tool. Furthermore, we ensure zero cloud dependency, low latency, and complete patient data privacy in resource-constrained clinics by keeping all inference and patient storage on the phone. This makes the proposed system practical for both bedside screening and primary care training.
+
+% ======================= CHAPTER III =======================
+\chapter{Methodology}
+
+\section{Introduction}
+This chapter explains how the wireless digital stethoscope was designed and built: the overall framework, the hardware, the firmware, the app, the signal processing and the denoiser.
+
+\section{Methodology}
+
+\subsection{Problem design and analysis}
+We split the whole system into three parts so that each could be built and tested on its own. The hardware captures the sound and keeps the noise low. The firmware turns the sound into numbers and sends them to the phone. The app cleans the sound and stores it. The hardest part was removing the hiss since it covers the same frequencies as breath sounds. It has to be learned from data rather than filtered away \cite{emmanouilidou2017}.
+
+\subsection{Overall framework}
+Figure~\ref{fig:architecture} shows the three parts and how they connect.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.98\textwidth]{01_system_architecture.png}
+  \caption{System architecture}
+  \label{fig:architecture}
+\end{figure}
+
+\subsection{Hardware}
+Table~\ref{tab:hw} lists the parts. Figure~\ref{fig:hwblock} keeps the power path and the signal path apart, and Figure~\ref{fig:circuit} shows the real wiring.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{Hardware components}
+  \label{tab:hw}
+  \begin{tabularx}{\textwidth}{@{}lp{3.6cm}X@{}}
+  \toprule
+  \textbf{No.} & \textbf{Component} & \textbf{Role} \\ \midrule
+  1 & ESP32-S3 & Microcontroller with hardware I2S interface, Wi-Fi hotspot and WebSocket server \cite{espressif} \\
+  2 & INMP441 module & Omnidirectional I2S digital MEMS microphone (24-bit digital output, high SNR) \cite{inmp441} \\
+  3 & LM2596 module & Step down converter from the battery to 5 V \\
+  4 & Slide switch & Main power switch \\
+  5 & CA-033-T module & USB Type C charger for the Li-Po cells \\
+  6 & Two 3.7 V Li-Po cells & Rechargeable power supply \\
+  7 & Stethoscope chest piece and tube & Carries sound from the chest to the microphone \\
+  8 & Battery holder, wires, 3D printed case & Assembly and enclosure \\ \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[height=0.36\textheight,width=0.88\textwidth,keepaspectratio]{02_hardware_block.png}
+  \caption{Hardware block diagram}
+  \label{fig:hwblock}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[height=0.32\textheight,width=0.75\textwidth,keepaspectratio]{spondon_circuit_diagram.png}
+  \caption{Wiring of the prototype}
+  \label{fig:circuit}
+\end{figure}
+
+A custom two-piece snap-together case was modeled in SolidWorks and 3D printed to hold the battery, step-down converter, ESP32-S3, and INMP441 microphone (Figure~\ref{fig:casing}). The case measures \textbf{5.70 in (14.48 cm)} in length with a narrower \textbf{2.25 in (5.72 cm)} middle section that widens to \textbf{2.49 in (6.32 cm)} at both ends for a comfortable handheld grip. It includes a \textbf{1.70 cm} front opening for the acoustic stethoscope tube, a right-side slot for the slide power switch, a rear opening for USB-C charging, a small notch on the back side for opening the case, and a snap-fit edge around the rim that holds the two halves together and leaves an open, even space inside. Figure~\ref{fig:prototype} shows the finished prototype before and after closing the case.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{casing_model.jpeg}
+  \caption{SolidWorks 3D CAD model of the wireless stethoscope casing}
+  \label{fig:casing}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}[b]{0.48\textwidth}\centering
+    \includegraphics[height=4.8cm,width=\textwidth,keepaspectratio]{pt_1.jpeg}
+    \caption{Closed case}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.48\textwidth}\centering
+    \includegraphics[height=4.8cm,width=\textwidth,keepaspectratio]{pt_2.jpeg}
+    \caption{Inside the case}
+  \end{subfigure}
+  \caption{Hardware prototype}
+  \label{fig:prototype}
+\end{figure}
+
+Using the digital INMP441 I2S MEMS microphone eliminates analog preamplifier and microcontroller ADC noise stages \cite{zauli2023}, delivering almost clean 24-bit digital audio directly to the ESP32-S3 over I2S (SD on GPIO~4, SCK on GPIO~5, WS on GPIO~6). Keeping the I2S wires away from the converter coil further protects signal integrity against Wi-Fi and power-rail interference, while the on-device U-Net denoiser removes the ambient and handling noise.
+
+\subsection{Firmware}
+The firmware (Figure~\ref{fig:firmware}) uses the ESP32 Arduino Core \texttt{ESP\_I2S} driver to sample the INMP441 at 16 kHz in 32-bit mono standard I2S mode (left slot). Each 32-bit sample is shifted to signed 16-bit PCM (\texttt{raw >> 14}), passed through a slow 1.2 Hz DC blocker to remove any residual digital offset, and packed into 512-sample (32 ms) frames.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.98\textwidth]{03_firmware_flowchart.png}
+  \caption{Firmware flowchart}
+  \label{fig:firmware}
+\end{figure}
+
+The ESP32-S3 runs its own local Wi-Fi SoftAP hotspot and exposes HTTP \texttt{/status} and \texttt{/ping} endpoints on port 80 alongside a WebSocket server on port 81 (\texttt{/ws}). When the app sends \texttt{START}, the firmware streams 20 seconds (320,000 samples) of live 16 kHz 16-bit mono PCM audio and closes cleanly at the end of the 20-second window (or earlier if \texttt{STOP} is received).
+
+\subsection{Android app}
+The app has four tabs: Tutorial, Live Audio, Library and Patients. Live Audio guides the user through connecting to the ESP32-S3, selecting chest placement, recording 20 seconds of audio, removing background noise with the on-device U-Net, and inspecting both the raw and cleaned audio via interactive Waveform, STFT Spectrogram, and PPG/breathing envelope views (including a Compare overlay). All of these raw and cleaned visualizations (Spectrogram and PPG/breathing envelope) are also available for every saved recording inside the Library and Patient report dialogs. Figure~\ref{fig:userflow} shows how a user moves through the app.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.96\textwidth]{06_app_user_flow.png}
+  \caption{App user flowchart}
+  \label{fig:userflow}
+\end{figure}
+
+Once a 20-second recording is captured or imported, the app runs \texttt{LungDenoiserEngine} in the background: it removes DC offset and sub-45 Hz rumble, computes the 512-point STFT, runs overlapping 256$\times$256 patches through the ONNX U-Net, applies the 70 Hz--2.5 kHz lung band mask, reconstructs the audio via overlap-add, saves both raw and cleaned WAV files, and updates the waveform, spectrogram, and PPG/breathing envelope views (Figure~\ref{fig:appprocess}).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.98\textwidth]{11_app_process_flowchart.png}
+  \caption{Flowchart of the app process}
+  \label{fig:appprocess}
+\end{figure}
+
+The app stores all recordings and metadata locally in four data stores (Figure~\ref{fig:dfd}): raw and cleaned 16 kHz WAV files (\texttt{D1}), the recording index in JSON (\texttt{D2}), patient profiles and clinical notes (\texttt{D3}), and the ESP32-S3 Wi-Fi settings (\texttt{D4}). Clinicians can inspect, rename, play back, or attach any recording to a patient chart completely offline.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[height=0.28\textheight,width=0.85\textwidth,keepaspectratio]{07_data_flow.png}
+  \caption{Data flow diagram}
+  \label{fig:dfd}
+\end{figure}
+
+\subsection{Signal processing and AI pipeline}
+Figure~\ref{fig:pipeline} shows the steps every recording goes through on the phone.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.96\textwidth]{05_dsp_ml_pipeline.png}
+  \caption{Signal processing and AI pipeline}
+  \label{fig:pipeline}
+\end{figure}
+
+\textbf{Preprocessing.} The mean is removed and a second order Butterworth high pass filter at 45 Hz removes handling rumble. The short time Fourier transform uses 512 point frames of 32 ms, a hop of 128 samples and a square root Hann window, which rebuilds the signal exactly by overlap and add.
+
+\textbf{U-Net denoiser.} The spectrogram is cut into patches of 256 frequency bins by 256 frames, about 2 seconds each, with half of each patch overlapping the next. Each patch is put on a log scale relative to its own mean, so the network does not depend on how loud the recording is. The U-Net \cite{ronneberger2015} (Figure~\ref{fig:unet}, \DenParams{} parameters) predicts a mask $M$ between 0 and 1 for every point of the patch \cite{wang2018}. Overlapping masks are blended with a Hann window.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.96\textwidth]{08_unet_architecture.png}
+  \caption{U-Net denoiser}
+  \label{fig:unet}
+\end{figure}
+
+\textbf{Band limit and rebuilding.} \enlargethispage{3\baselineskip} The mask is multiplied by a band weight $B(f)$ that keeps 70 Hz to 1.8 kHz and fades to zero at 2.5 kHz, where breath sounds, wheezes and crackles live \cite{huang2023review}. The cleaned spectrum is
+\begin{equation}
+\hat S_t(f) = B(f)\, M_t(f)\, X_t(f)
+\end{equation}
+where $X$ is the spectrum of the recording. It is turned back into sound by overlap and add and faded in and out over 40 ms.
+
+\subsection{Model training}
+Figure~\ref{fig:training} summarises how the denoiser was trained. The data is described in Section~\ref{sec:dataset}. Clean examples are random 2 second crops of the recordings. Synthetic electrical noise is added at a signal to noise ratio between $-5$ and 20 dB. Each noise mixes one to three kinds: white, pink, brown and tilted noise, 50 or 60 Hz hum with its harmonics, and a buzz that repeats 15.6 to 62.5 times a second like Wi-Fi bursts.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.96\textwidth]{10_training_pipeline.png}
+  \caption{Training pipeline}
+  \label{fig:training}
+\end{figure}
+
+\newpage
+The loss compares the masked noisy spectrum with the clean spectrum $S$ after raising both to the power 0.3:
+\begin{equation}
+L = \operatorname{mean}\left(\left|\,(M\,|X|)^{0.3} - |S|^{0.3}\right|\right)
+\end{equation}
+We trained for \DenEpochs{} epochs of 2,000 examples with AdamW \cite{loshchilov2019} and a one-cycle learning rate schedule, and kept the epoch with the lowest validation loss. The model was exported to ONNX and checked against PyTorch; the largest difference in output was below $10^{-5}$.
+
+We chose the cleaning steps on the validation set, using 100 recordings with noise at 0, 5 and 10 dB. The U-Net alone gave \ValUnet{} dB SI-SDR, the U-Net with the band limit \ValBand{} dB, and classical spectral noise suppression followed by the U-Net \ValSpecFirst{} dB. The app therefore uses the U-Net with the band limit.
+
+\vspace{-6pt}
+\section{Conclusion}
+The system splits a hard problem into parts that can each be checked: hardware and firmware that keep noise low, and a cleaning stage that learns the noise from data. The next chapter tests the cleaning on recordings it has never seen.
+
+% ======================= CHAPTER IV =======================
+\chapter{Implementation, Results and Discussions}
+
+\section{Introduction}
+This chapter describes the setup, the data and the metrics, then reports what the app and the denoiser achieved. Every number in this chapter comes from \texttt{ml/evaluate.py}, which runs an exact copy of the app's pipeline in Python, or from the app's own unit tests.
+
+\section{Experimental Setup}
+The app is written in Java for Android 8.0 and newer (API 26 to 34). It uses Material Components, ONNX Runtime Mobile 1.18 \cite{onnxruntime}, CameraX and OkHttp. The release APK is about \ApkMB{} MB. The firmware targets the ESP32-S3 with Arduino core 3.x and uses no external libraries. Training ran on an Apple laptop GPU with Python 3.12 and PyTorch \cite{pytorch}.
+
+\section{Evaluation Metrics}
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{SI-SDR} \cite{leroux2019}: the scale invariant signal to distortion ratio between the output and the clean recording, in dB. It does not reward simply making the sound louder or quieter.
+  \item \textbf{SNR}: the ordinary signal to noise ratio between the output and the clean recording, in dB.
+  \item Both are measured in the lung band of 70 Hz to 2.5 kHz. Higher is better for both.
+\end{itemize}
+
+\section{Dataset}
+\label{sec:dataset}
+The denoiser was trained on SPRSound \cite{zhang2022sprsound}, an open database of children's breath sounds recorded with an electronic stethoscope at 8 kHz. It contains normal recordings and recordings with wheezes and crackles. It helps the denoiser learn both abnormal and normal sounds so that it doesn't classify the abnormal sounds as noise. We dropped the \DataPoor{} recordings marked as poor quality and resampled the rest to 16 kHz. The split is by patient, 70\% for training, 15\% for validation and 15\% for testing, so no child appears in two sets (Table~\ref{tab:dataset}). The validation set was used to choose the epoch and the cleaning steps. The test set was used only for the results below.
+
+\input{generated/dataset_table.tex}
+
+\section{Implementation and Results}
+
+\subsection{Device Screening and Lung Sound Acquisition}
+To verify real-world usability, lung sound recordings were acquired directly from the upper chest using the assembled wireless digital stethoscope prototype (Figure~\ref{fig:screening}). The chest piece is held firmly against bare skin at the target auscultation site while the ESP32-S3 streams 20 seconds of 16 kHz audio over Wi-Fi to the Android application.
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}[b]{0.46\textwidth}\centering
+    \includegraphics[height=5.2cm,width=\textwidth,keepaspectratio]{screening_1.jpeg}
+    \caption{Front view during upper-chest acquisition}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.46\textwidth}\centering
+    \includegraphics[height=5.2cm,width=\textwidth,keepaspectratio]{screening_2.jpeg}
+    \caption{Side view showing chest-piece placement}
+  \end{subfigure}
+  \caption{Lung sound acquisition using the wireless stethoscope prototype}
+  \label{fig:screening}
+\end{figure}
+
+\subsection{Mobile Application}
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}[t]{0.24\textwidth}\centering\screenshot{screen_live_audio.jpeg}{Live Audio}\caption{Live Audio (Steps 1--3)}\end{subfigure}\hspace{0.05\textwidth}
+  \begin{subfigure}[t]{0.24\textwidth}\centering\screenshot{screen_result.jpeg}{Cleaned}\caption{Cleaned Waveform \& Spec.}\end{subfigure}\hspace{0.05\textwidth}
+  \begin{subfigure}[t]{0.24\textwidth}\centering\screenshot{screen_library.jpeg}{Library}\caption{Library ($-17.1$ dB)}\end{subfigure}
+  \caption{Main app screens}
+  \label{fig:screens}
+\end{figure}
+
+Figure~\ref{fig:screens} shows the primary workflow screens of the Android application. In the Live Audio screen (Figure~\ref{fig:screens}a), the user connects to the ESP32-S3 over Wi-Fi, selects the chest piece position, and initiates a 20~s recording. Once on-device denoising finishes, Figure~\ref{fig:screens}b displays the cleaned time-domain waveform alongside its STFT spectrogram. The Library screen (Figure~\ref{fig:screens}c) stores all processed sessions and linking to each recording's inspection report.
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}[t]{0.24\textwidth}\centering\screenshot{screen_raw_view.jpeg}{Raw view}\caption{Raw Waveform \& Spec.}\end{subfigure}\hspace{0.05\textwidth}
+  \begin{subfigure}[t]{0.24\textwidth}\centering\screenshot{screen_ppg_player.jpeg}{PPG and Player}\caption{PPG/Envelope \& Player}\end{subfigure}\hspace{0.05\textwidth}
+  \begin{subfigure}[t]{0.24\textwidth}\centering\screenshot{screen_tutorial.jpeg}{Tutorial}\caption{Tutorial Guide}\end{subfigure}
+  \caption{Additional inspection and guidance views}
+  \label{fig:screens_detail}
+\end{figure}
+
+Figure~\ref{fig:screens_detail} presents the detailed signal inspection and user guidance views. Toggling the view mode reveals the raw unfiltered waveform and STFT spectrogram prior to denoising (Figure~\ref{fig:screens_detail}a) for direct visual comparison with the cleaned output. Figure~\ref{fig:screens_detail}b shows the extracted PPG/breathing envelope synchronized with audio playback controls, while the Tutorial screen (Figure~\ref{fig:screens_detail}c) provides a camera-assisted chest placement guide to ensure proper positioning.
+
+\subsection{Quantitative results}
+Each of the \TestRecordings{} test recordings was mixed with new random electrical noise at 0, 5 and 10 dB. We compared six ways of handling the noisy recording: doing nothing, a plain band pass filter, classical spectral noise suppression with an automatic noise estimate, the original U-Net from the first version of the project, the retrained U-Net alone, and the full app pipeline. Table~\ref{tab:denoise} and Figure~\ref{fig:denoise} show the results.
+
+\input{generated/denoise_table.tex}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.92\textwidth]{res_denoising_comparison.png}
+  \caption{Noise removal on the test set}
+  \label{fig:denoise}
+\end{figure}
+
+The app pipeline improved SI-SDR by \DenGainZero{} dB at 0 dB input, \DenGainFive{} dB at 5 dB and \DenGainTen{} dB at 10 dB. The original U-Net scored \OldUnetZero{} dB at 0 dB, a little better than the noisy input (\NoisyZero{} dB) but far below the retrained model, because it removed breath sound along with the noise.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.76\textwidth]{res_training_curves.png}
+  \caption{Loss curve}
+  \label{fig:curves}
+\end{figure}
+
+\textbf{Speed and size.} Cleaning a 20 second recording took \TimeDenoise{} s on a laptop processor with ONNX Runtime and the same model as the app. Phones are slower, but the work happens once per recording. The model file is \DenOnnxMB{} MB.
+
+\textbf{Software tests.} Table~\ref{tab:tests} lists the unit tests of the app. They check the signal processing code and run the ONNX model on a desktop Java machine.
+
+\input{generated/tests_table.tex}
+
+\subsection{Qualitative results}
+Figure~\ref{fig:spectro} shows a test recording with electrical noise added and the result of the app's cleaning.
+
+\begin{figure}[htb]
+  \centering
+  \includegraphics[height=0.25\textheight,width=0.85\textwidth,keepaspectratio]{res_spectrogram_example.png}
+  \caption{Spectrograms of a test recording}
+  \label{fig:spectro}
+\end{figure}
+
+Figure~\ref{fig:real} shows a real recording made with an analog microphone, and Figures~\ref{fig:screens}b and~\ref{fig:screens_detail}a show the raw versus cleaned spectrograms directly inside the updated Android app. On the on-device test in the updated app (achieving $-17.1$ dB quiet-part attenuation), the hiss that filled the raw spectrogram is mostly removed, the cleaned spectrogram concentrates energy in the lung band, and the PPG/breathing envelope hills stand out clearly between pauses.
+
+\begin{figure}[htb]
+  \centering
+  \begin{minipage}[t]{0.49\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{result_before_ppg_spec.png}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.49\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{result_after_ppg_spec.png}
+  \end{minipage}
+  \caption{Cleaning a real noisy recording}
+  \label{fig:real}
+\end{figure}
+\enlargethispage{3\baselineskip}
+
+\subsection{Analysis of the results}
+\begin{itemize}[leftmargin=1.5em]
+  \item The retrained U-Net gives most of the improvement, between \DenGainTen{} and \DenGainZero{} dB over the noisy input. The band limit adds a little more by removing noise above 2.5 kHz where lung sounds are weak.
+  \item Classical spectral suppression helps much less since the noise overlaps the breath and cannot be separated by its level alone.
+  \item Training on electrical noise mattered as training without it removed breath sound together with the noise.
+  \item Upgrading the hardware to the INMP441 I2S microphone and verifying the updated app on a phone confirmed a clearer capture and $-17.1$ dB background attenuation.
+\end{itemize}
+
+\section{Objectives Achieved}
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{Objectives and how they were met}
+  \label{tab:objectives}
+  \begin{tabularx}{\textwidth}{@{}p{5.2cm}X@{}}
+  \toprule
+  \textbf{Objective} & \textbf{Outcome} \\ \midrule
+  Portable wireless stethoscope & Built with an ESP32-S3, an INMP441 I2S microphone and a 3D printed case \\
+  Firmware with 20 s I2S Wi-Fi streaming & Implemented using \texttt{ESP\_I2S} at 16 kHz and WebSocket streaming \\
+  Denoiser on the phone & Retrained U-Net; SI-SDR up by about \DenGainFive{} dB on unseen patients; $-17.1$ dB on-device attenuation \\
+  Offline app with library and patients & Built with raw/cleaned spectrogram and PPG views in Live Audio and Library; all unit tests pass \\ \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Conclusion}
+The cleaning works well on synthetic electrical noise (\DenGainTen{} to \DenGainZero{} dB SI-SDR gain on unseen SPRSound patients) and keeps the breath sound on real recordings, with the updated INMP441 firmware and Android app verified on hardware and phone ($-17.1$ dB quiet-part attenuation). Together with the raw and cleaned waveform, spectrogram, and PPG/breathing envelope views in both Live Audio and the Library, the system delivers an end-to-end offline workflow from chest-piece capture to patient record management. In practice, having both the raw and cleaned tracks side by side gives the user a quick way to check that no real breath detail was lost during filtering. Even when a recording starts with noticeable room chatter or hand movement noise, the denoised output stays steady enough to follow each inhale and exhale clearly. Overall, the hardware and phone software work together smoothly as a self-contained unit without needing any internet connection or cloud server. With the main pipeline now working reliably on a real phone, our next focus will be testing the device with doctors on actual patients in a clinic to see how it holds up in daily use.
+
+% ======================= CHAPTER V =======================
+\chapter{Societal, Health, Environment, Safety, Ethical, Legal and Cultural Issues}
+\enlargethispage{2\baselineskip}
+\vspace{-10pt}
+\section{Intellectual Property Considerations}
+The team members wrote the code for the app, firmware connection and training the model. The app is using open source libraries with licensed conditions : ONNX Runtime under MIT \cite{onnxruntime}, Material Components, CameraX and OkHttp, and PyTorch under BSD \cite{pytorch}. The SPRSound recordings are an open research database \cite{zhang2022sprsound}; before using for any research or teaching purpose license terms should be checked.
+\vspace{-4pt}
+\section{Ethical Considerations}
+Personal data of the patient is kept secret. Also the training data is anonymised. All processing and storage happen on the phone, and no audio or patient detail is sent to a server.
+\vspace{-4pt}
+\section{Safety Considerations}
+The device is powered  with low voltage batteries and touches the patient only through the plastic and metal head of an ordinary stethoscope. The charger must be compatible to battery arrangement: a charger of 8.4 V, otherwise the cells can overheat.
+\vspace{-4pt}
+\section{Legal Considerations}
+Approval as a medical device is needed for using this device for patient care, which this academic prototype does not have. Local rules on medical confidentiality should be followed for storing patient records in the app.
+\vspace{-4pt}
+\section{Impact on Societal, Health and Cultural Issues}
+A cheap recording stethoscope can help rural clinics keep a record of lung sounds and ask for a second opinion, and helps students learn by comparing recordings. Working offline, it suits places with poor internet, though it must not replace a trained listener.
+\vspace{-4pt}
+\section{Impact on the Environment and Sustainability}
+The device reuses an ordinary stethoscope and is rechargeable, so it creates little waste. The Li-Po cells must be recycled properly at the end of their life. The model is small and runs on the phone, so no data centre power is needed after training.
+
+% ======================= CHAPTER VI =======================
+\chapter{Addressing Complex Engineering Problems and Activities}
+
+\section{Complex Engineering Problems}
+Table~\ref{tab:wp} maps the project to the attributes of a complex engineering problem.
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \renewcommand{\arraystretch}{1.1}
+  \caption{Complex engineering problem attributes}
+  \label{tab:wp}
+  \begin{tabularx}{\textwidth}{@{}p{4.3cm}X@{}}
+  \toprule
+  \textbf{Attribute} & \textbf{How it applies} \\ \midrule
+  Depth of knowledge & Digital I2S audio, embedded firmware, signal processing, deep learning and Android development \\
+  Conflicting requirements & Low cost against low noise; real-time streaming stability; removing noise against keeping quiet breath sounds \\
+  Depth of analysis & The hiss overlaps breath sounds, so the noise had to be learned rather than filtered away \\
+  Familiarity of issues & Electrical noise from a cheap microphone and a Wi-Fi board has no standard solution \\
+  Applicable codes & Medical device and battery safety rules, data privacy \\
+  Stakeholder involvement & Patients, doctors, medical students and clinics with limited budgets \\
+  Interdependence & Hardware, firmware, app and model depend on each other, for example the training noise must resemble the device noise \\ \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Complex Engineering Activities}
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \renewcommand{\arraystretch}{1.1}
+  \caption{Complex engineering activity attributes}
+  \label{tab:ea}
+  \begin{tabularx}{\textwidth}{@{}p{4.3cm}X@{}}
+  \toprule
+  \textbf{Attribute} & \textbf{How it applies} \\ \midrule
+  Range of resources & Electronic parts, 3D printing, an open dataset, a GPU for training and open source libraries \\
+  Level of interaction & A protocol between firmware and app, and a shared feature format between training and the app \\
+  Innovation & Digital I2S wireless capture paired with an on-device U-Net denoiser and dual raw/cleaned spectrogram and PPG visualization \\
+  Consequences for society & A cheaper way to record and share clean lung sounds, with clear limits on its use \\
+  Familiarity & New tools for the team: I2S digital audio, ONNX export and mobile deployment of neural networks \\ \bottomrule
+  \end{tabularx}
+\end{table}
+
+% ======================= CHAPTER VII =======================
+\chapter{Conclusions}
+
+\section{Summary}
+The proposed system is a low cost wireless stethoscope with an offline Android app. The hardware uses an ESP32-S3 with an INMP441 I2S digital MEMS microphone to stream 20 seconds of 16 kHz audio over Wi-Fi, eliminating analog preamplifier and ADC hiss at the source. The app cleans each recording with a U-Net trained for this project on children's lung sounds mixed with realistic background and electrical noise, then keeps only the lung band, and lets clinicians inspect both raw and cleaned waveforms, STFT spectrograms, and PPG/breathing envelopes in both Live Audio and the Library. On children it had never seen, the cleaning raised SI-SDR by \DenGainTen{} to \DenGainZero{} dB, and on real noisy recordings it kept the breath sound while removing the hiss.
+
+\section{Limitations}
+\begin{itemize}[leftmargin=1.5em]
+  \item The denoiser was trained and tested with synthetic noise, not with a large dataset recorded from the INMP441 device.
+  \item The app has been built and tested on a computer and a single test phone, but not yet across many devices.
+  \item No clinical evaluation has been carried out yet.
+\end{itemize}
+
+\section{Future Work}
+\begin{itemize}[leftmargin=1.5em]
+  \item Combining all components into a single compact PCB for smaller and durable device.
+  \item Creating a dataset using the device and training a classifier for disease detection.
+  \item Test on real patients in clinics to validate accuracy and usability.
+\end{itemize}
+
+% ======================= APPENDIX =======================
+\appendix
+\renewcommand{\thechapter}{\Alph{chapter}}
+\makeatletter
+\def\@makechapterhead#1{\vspace*{0pt}{\centering\normalfont
+  {\fontsize{14}{21}\selectfont\bfseries APPENDIX \Alph{chapter}\par}\vspace{12pt}
+  {\fontsize{16}{24}\selectfont\bfseries #1\par}\vspace{24pt}}}
+\def\@chapter[#1]#2{\refstepcounter{chapter}%
+  \addcontentsline{toc}{chapter}{\protect\makebox[3.1cm][l]{APPENDIX \Alph{chapter}}#1}%
+  \@makechapterhead{#2}\@afterheading}
+\makeatother
+\chapter{Clinical Evaluation Form}
+\label{app:form}
+To be filled in by each physician after using the prototype on at least five patients.
+
+\begin{table}[H]
+  \centering
+  \small
+  \begin{tabularx}{\textwidth}{@{}Xccccc@{}}
+  \toprule
+  \textbf{Statement}, 1 means strongly disagree and 5 strongly agree & 1 & 2 & 3 & 4 & 5 \\ \midrule
+  The cleaned recording is free of disturbing hiss. & $\square$ & $\square$ & $\square$ & $\square$ & $\square$ \\
+  Breath sounds are kept after cleaning. & $\square$ & $\square$ & $\square$ & $\square$ & $\square$ \\
+  Wheezes and crackles are still audible after cleaning. & $\square$ & $\square$ & $\square$ & $\square$ & $\square$ \\
+  The cleaned recording is more useful than the raw one. & $\square$ & $\square$ & $\square$ & $\square$ & $\square$ \\
+  The app is easy to use during an examination. & $\square$ & $\square$ & $\square$ & $\square$ & $\square$ \\
+  The device is comfortable to hold and place. & $\square$ & $\square$ & $\square$ & $\square$ & $\square$ \\
+  The raw and cleaned spectrograms aid interpretation. & $\square$ & $\square$ & $\square$ & $\square$ & $\square$ \\
+  The PPG/breathing envelope matches observed breaths. & $\square$ & $\square$ & $\square$ & $\square$ & $\square$ \\ \bottomrule
+  \end{tabularx}
+\end{table}
+
+\noindent Physician name and speciality: \hrulefill \\[12pt]
+Hospital / Clinic: \hrulefill \\[12pt]
+Number of patients examined: \hrulefill \quad Date: \hrulefill \\[12pt]
+Comments on sound quality and usability: \hrulefill \\[14pt]
+\hrulefill \\[14pt]
+\hrulefill
+
+% ======================= REFERENCES =======================
+\cleardoublepage
+\begingroup
+\makeatletter
+\def\@makeschapterhead#1{\vspace*{0pt}{\centering\normalfont
+  {\fontsize{14}{21}\selectfont\bfseries REFERENCES\par}\vspace{24pt}}}
+\makeatother
+\setstretch{1.2}
+\raggedright
+\begin{thebibliography}{99}
+\addcontentsline{toc}{chapter}{References}
+\setlength{\itemsep}{6pt}
+%BIB-START
+\bibitem{huang2023review} D.-M. Huang \textit{et al.}, ``Deep learning-based lung sound analysis for intelligent stethoscope,'' \textit{Military Medical Research}, vol. 10, Art. no. 44, 2023.
+\bibitem{kim2022coming} Y. Kim \textit{et al.}, ``The coming era of a new auscultation system for analyzing respiratory sounds,'' \textit{BMC Pulmonary Medicine}, vol. 22, Art. no. 119, 2022.
+\bibitem{lakhe2016} A. S. Lakhe, A. B. Deshpande, and S. R. Kulkarni, ``Development of digital stethoscope for telemedicine,'' \textit{Journal of Medical Engineering \& Technology}, vol. 40, no. 1, pp. 20--24, 2016.
+\bibitem{zauli2023} M. Zauli \textit{et al.}, ``Exploring microphone technologies for digital auscultation devices,'' \textit{Micromachines}, vol. 14, no. 12, Art. no. 2177, 2023.
+\bibitem{emmanouilidou2017} D. Emmanouilidou, E. D. McCollum, D. E. Park, and M. Elhilali, ``Computerized lung sound screening for pediatric auscultation in noisy field environments,'' \textit{IEEE Transactions on Biomedical Engineering}, vol. 65, no. 7, pp. 1564--1574, 2017.
+\bibitem{espressif} Espressif Systems, \textit{ESP32-S3 Technical Reference Manual}, v1.5, 2024. [Online]. Available: \url{https://www.espressif.com/documentation/esp32-s3_technical_reference_manual_en.pdf}
+\bibitem{onnxruntime} ONNX Runtime Developers, ``ONNX Runtime: Cross-platform, high performance ML inferencing and training accelerator,'' 2024. [Online]. Available: \url{https://onnxruntime.ai}
+\bibitem{pytorch} A. Paszke \textit{et al.}, ``PyTorch: An imperative style, high-performance deep learning library,'' in \textit{Proc. Advances in Neural Information Processing Systems (NeurIPS)}, vol. 32, 2019, pp. 8024--8035.
+\bibitem{su2025} C. Su \textit{et al.}, ``Wireless stethoscope system based on embedded software,'' \textit{MEDS Public Health and Preventive Medicine}, vol. 5, no. 1, pp. 1--8, 2025.
+\bibitem{murtiadi2026} N. N. A. Murtiadi \textit{et al.}, ``Design and evaluation of an embedded smart stethoscope for heart and respiratory sound monitoring,'' in \textit{Proc. International Conference on Smart Mechatronics}, 2026, pp. 1--6.
+\bibitem{ali2023} S. N. Ali \textit{et al.}, ``An end-to-end deep learning framework for real-time denoising of heart sounds for cardiac disease detection in unseen noise,'' \textit{IEEE Access}, vol. 11, pp. 87887--87901, 2023.
+\bibitem{shuvo2025} S. B. Shuvo \textit{et al.}, ``A self-attention-driven deep denoiser model for real-time lung sound denoising in noisy environments,'' \textit{Biomedical Signal Processing and Control}, vol. 100, Art. no. 107001, 2025.
+\bibitem{muhammad2024} M. Muhammad \textit{et al.}, ``Continual monitoring of respiratory disorders to enhance therapy via real-time lung sound imaging in telemedicine,'' \textit{Electronics}, vol. 13, no. 7, Art. no. 1250, 2024.
+\bibitem{wu2022} Y.-C. Wu \textit{et al.}, ``Development of an electronic stethoscope and a classification algorithm for cardiopulmonary sounds,'' \textit{Sensors}, vol. 22, no. 11, Art. no. 4263, 2022.
+\bibitem{zhang2023lowcost} M. Zhang \textit{et al.}, ``A low-cost AI-empowered stethoscope and a lightweight model for detecting cardiac and respiratory diseases from lung and heart auscultation sounds,'' \textit{Sensors}, vol. 23, no. 5, Art. no. 2591, 2023.
+\bibitem{wang2018} D. Wang and J. Chen, ``Supervised speech separation based on deep learning: An overview,'' \textit{IEEE/ACM Transactions on Audio, Speech, and Language Processing}, vol. 26, no. 10, pp. 1702--1726, 2018.
+\bibitem{ronneberger2015} O. Ronneberger, P. Fischer, and T. Brox, ``U-Net: Convolutional networks for biomedical image segmentation,'' in \textit{Proc. Medical Image Computing and Computer-Assisted Intervention (MICCAI)}, 2015, pp. 234--241.
+\bibitem{rocha2019} B. M. Rocha \textit{et al.}, ``An open access database for the evaluation of respiratory sound classification algorithms,'' \textit{Physiological Measurement}, vol. 40, no. 3, Art. no. 035001, 2019.
+\bibitem{zhang2022sprsound} Q. Zhang \textit{et al.}, ``SPRSound: Open-source SJTU paediatric respiratory sound database,'' \textit{IEEE Transactions on Biomedical Circuits and Systems}, vol. 16, no. 5, pp. 867--881, 2022.
+\bibitem{bae2023} S. Bae \textit{et al.}, ``Patch-Mix contrastive learning with audio spectrogram transformer on respiratory sound classification,'' in \textit{Proc. Interspeech}, 2023, pp. 5436--5440.
+\bibitem{chu2025} Y. Chu \textit{et al.}, ``CycleGuardian: A framework for automatic respiratory sound classification based on improved deep clustering and contrastive learning,'' \textit{Complex \& Intelligent Systems}, vol. 11, pp. 1--15, 2025.
+\bibitem{tzeng2025} J.-T. Tzeng \textit{et al.}, ``Improving the robustness and clinical applicability of automatic respiratory sound classification using deep learning-based audio enhancement,'' \textit{JMIR AI}, vol. 4, Art. no. e60211, 2025.
+\bibitem{inmp441} InvenSense, \textit{INMP441 Omnidirectional Microphone with Bottom Port and I\textsuperscript{2}S Digital Output}, Datasheet, Rev. 1.1, 2014.
+\bibitem{loshchilov2019} I. Loshchilov and F. Hutter, ``Decoupled weight decay regularization,'' in \textit{Proc. International Conference on Learning Representations (ICLR)}, 2019.
+\bibitem{leroux2019} J. Le Roux, S. Wisdom, H. Erdogan, and J. R. Hershey, ``SDR: Half-baked or well done?'' in \textit{Proc. IEEE International Conference on Acoustics, Speech and Signal Processing (ICASSP)}, 2019, pp. 626--630.
+%BIB-END
+\end{thebibliography}
+\endgroup
+
+\end{document}

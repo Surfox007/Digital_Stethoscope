@@ -1,0 +1,539 @@
+\documentclass[12pt,a4paper]{report}
+
+\usepackage[top=1in,bottom=1in,left=1.15in,right=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{SpondonBlue}{HTML}{1D4ED8}
+\definecolor{SpondonNavy}{HTML}{0F172A}
+\definecolor{SlateGray}{HTML}{475569}
+
+\graphicspath{{figures/}}
+\captionsetup{font=small,labelfont=bf}
+\emergencystretch=2em
+
+% Chapter heading style (no titlesec needed)
+\makeatletter
+\def\@makechapterhead#1{%
+  \vspace*{-10pt}{\parindent\z@ \raggedright \normalfont
+    {\large\bfseries\color{SpondonBlue}\@chapapp\space\thechapter\par}\vspace{6pt}
+    {\Huge\bfseries\color{SpondonNavy}#1\par}\vspace{22pt}}}
+\def\@makeschapterhead#1{%
+  \vspace*{-10pt}{\parindent\z@ \raggedright \normalfont
+    {\Huge\bfseries\color{SpondonNavy}#1\par}\vspace{22pt}}}
+\makeatother
+
+% Screenshot slot: shows the image if it exists, otherwise a labelled empty frame.
+\newcommand{\screenshot}[2]{%
+  \IfFileExists{figures/#1}{\includegraphics[width=\textwidth]{#1}}{%
+    \fbox{\parbox[c][7.2cm][c]{0.9\textwidth}{\centering\small\color{SlateGray}
+      Phone screenshot:\\ \texttt{\detokenize{#1}}\\[2pt] (#2)}}}}
+
+\pagestyle{fancy}
+\setlength{\headheight}{14pt}
+\fancyhf{}
+\fancyhead[L]{\small\textcolor{SlateGray}{CSE 3200: System Development Project}}
+\fancyhead[R]{\small\textcolor{SlateGray}{Spondon: Wireless AI Digital Stethoscope}}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\input{generated/numbers.tex}
+
+\begin{document}
+
+% ==================== COVER PAGE ====================
+\begin{titlepage}
+    \centering
+    \vspace*{0.4cm}
+    {\Large\textbf{CSE 3200: System Development Project}\par}
+    \vspace{0.8cm}
+    \includegraphics[width=3.0cm]{kuet_logo.jpeg}\par
+    \vspace{0.8cm}
+    \includegraphics[width=2.2cm]{spondon_logo.png}\par
+    \vspace{0.3cm}
+    {\Huge\bfseries\color{SpondonNavy} SPONDON\par}
+    \vspace{0.3cm}
+    {\Large\bfseries\color{SpondonBlue} Wireless AI Digital Stethoscope\par}
+    \vspace{1.2cm}
+
+    {\large\textit{By}\par}
+    \vspace{0.4cm}
+    {\large\textbf{Mehrab Hossen Sakal} \\ Roll: 2207066 \par}
+    \vspace{0.25cm}
+    {\large\textbf{Md. Abu Sufian} \\ Roll: 2207072 \par}
+    \vspace{1.1cm}
+
+    {\large\textit{Supervisor:}\par}
+    \vspace{0.25cm}
+    {\large\textbf{Dr. Md. Milon Islam} \\ Assistant Professor \\ Department of Computer Science and Engineering \\ Khulna University of Engineering \& Technology \par}
+
+    \vfill
+    {\large Department of Computer Science and Engineering \\
+    Khulna University of Engineering \& Technology \\
+    Khulna 9203, Bangladesh\par}
+    \vspace{0.3cm}
+    {\large December 2026\par}
+\end{titlepage}
+
+% ==================== ACKNOWLEDGMENT ====================
+\chapter*{Acknowledgment}
+\addcontentsline{toc}{chapter}{Acknowledgment}
+All praise is due to the Almighty, whose blessing and mercy enabled us to complete this project. We thank our supervisor, Dr.\ Md.\ Milon Islam, for his guidance and feedback during the hardware, firmware and software work on Spondon. We also thank the creators of the SPRSound database for making their recordings openly available, and our peers in the Department of Computer Science and Engineering, Khulna University of Engineering \& Technology (KUET).
+
+% ==================== ABSTRACT ====================
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+A stethoscope is the first tool a doctor uses to check the lungs, but an acoustic stethoscope cannot record, replay or share what it hears. Low-cost digital versions built from an electret microphone and a microcontroller add a second problem: a steady electrical hiss that hides quiet breath sounds.
+
+\textbf{Spondon} is a low-cost wireless digital stethoscope and an Android application. A stethoscope chest-piece feeds a MAX4466 microphone amplifier. An ESP32-S3 digitises the sound and sends it to a phone over its own Wi-Fi hotspot. A revised firmware, written but not yet tested on the device, samples at 64\,kHz, averages every four samples to 16\,kHz, and adds a \emph{quiet recording} mode that records into memory while the radio stays silent, to keep Wi-Fi bursts off the microphone supply.
+
+The app cleans each recording with a 45\,Hz high-pass filter, a U-Net denoiser trained for this project, and a limit to the lung frequency band. When the user has recorded a noise profile of the device (microphone covered), a statistical hiss remover tuned to that profile is combined with the U-Net. A convolutional classifier then labels the recording \emph{Normal} or \emph{Critical} (wheezes or crackles present). Both networks were trained for this project on the open SPRSound database (\DataRecordings{} recordings from \DataPatients{} children), split by patient so that no child appears in both training and test data. Everything runs offline on the phone with ONNX Runtime.
+
+On held-out test patients with added electrical noise at 5\,dB SNR, the full cleaning pipeline raised the lung-band SI-SDR from \DenNoisyFive{}\,dB to \DenAppFive{}\,dB. The classifier reached an accuracy of \ClsAcc{}\,\%, sensitivity \ClsSens{}\,\%, specificity \ClsSpec{}\,\% and AUC \ClsAuc{} on \ClsN{} test recordings. Spondon is a screening and teaching aid; it does not make a diagnosis.
+
+\tableofcontents
+\listoffigures
+\listoftables
+
+% ==================== CHAPTER 1 ====================
+\chapter{Introduction}
+
+\section{Introduction}
+Diseases such as pneumonia, asthma, bronchitis and chronic obstructive pulmonary disease (COPD) change the sounds of breathing. Doctors listen for two kinds of abnormal (adventitious) sounds: \emph{wheezes}, which are continuous musical tones, and \emph{crackles}, which are short popping sounds. A conventional stethoscope depends entirely on the listener's ear and memory. It cannot record a sound, slow it down, show it as a picture or compare it with last week's visit.
+
+Spondon turns an ordinary stethoscope into a recording device. It sends the sound to an Android phone, removes electrical noise, flags recordings that contain abnormal sounds, and keeps them in a patient record.
+
+\section{Background and Problem Statement}
+\begin{enumerate}[leftmargin=1.5em]
+    \item \textbf{Cost.} Commercial digital stethoscopes cost far more than most clinics and students in Bangladesh can pay, and many depend on a cloud service.
+    \item \textbf{Electrical noise.} A cheap electret microphone, its amplifier and the microcontroller's built-in analog-to-digital converter (ADC) add a steady hiss. In our first prototype the hiss was audible even with the microphone covered. Wi-Fi transmissions from the same board add a buzz.
+    \item \textbf{No second opinion.} A student or a busy doctor may miss quiet crackles or wheezes. An automatic flag can prompt a second listen.
+\end{enumerate}
+
+\section{Objectives}
+\begin{itemize}[leftmargin=1.5em]
+    \item Build a portable, rechargeable wireless stethoscope from an ESP32-S3, a MAX4466 microphone amplifier and a 3D-printed case.
+    \item Write firmware that streams 16\,kHz, 16-bit audio over Wi-Fi, with a quiet recording mode that keeps the radio silent while recording.
+    \item Remove the device's electrical hiss on the phone with a noise-profile-based hiss remover and a trained U-Net denoiser.
+    \item Train and deploy a binary classifier that labels a recording Normal or Critical, and measure it honestly on held-out patients.
+    \item Provide recording, upload, playback, a library and patient records in a clean Android app that works offline.
+\end{itemize}
+
+\section{Scope}
+The project covers the hardware, the ESP32-S3 firmware, the Android application (Java), and the training pipeline for both neural networks (Python, PyTorch). Audio can come from the device or from an uploaded file (WAV, MP3, M4A, OGG, FLAC), so the software can be used and tested without the hardware.
+
+\section{Applications}
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Primary care and rural clinics:} record, clean and keep lung sounds without internet access.
+    \item \textbf{Medical teaching:} compare raw and cleaned sounds, replay at half speed, and see the spectrogram.
+    \item \textbf{Follow-up:} store recordings per patient and compare visits.
+\end{itemize}
+
+% ==================== CHAPTER 2 ====================
+\chapter{Related Works}
+
+\section{Digital Stethoscopes and Lung Sound Processing}
+Commercial digital stethoscopes such as the Littmann CORE and the Thinklabs One amplify and record heart and lung sounds, but they are expensive and closed. Classical noise reduction for lung sounds uses band-pass filtering, adaptive filters and wavelet thresholding. Spectral noise suppression with a decision-directed a priori SNR estimate~\cite{ephraim} remains a standard way to remove steady noise without the ``musical noise'' of plain spectral subtraction. Deep learning methods apply U-Net style networks~\cite{unet} to spectrograms and predict a mask that keeps the wanted sound.
+
+For classification, the ICBHI 2017 database~\cite{icbhi} and the SPRSound paediatric database~\cite{sprsound} are the main open benchmarks. Both label breathing cycles or recordings as normal or as containing wheezes and/or crackles. Convolutional networks on log-spectrograms with SpecAugment~\cite{specaugment} are a common, strong baseline.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Comparison of Spondon with existing approaches}
+\label{tab:related_works}
+\begin{tabularx}{\textwidth}{@{}p{2.6cm}p{2.1cm}p{3.0cm}p{2.3cm}X@{}}
+\toprule
+\textbf{System} & \textbf{Link} & \textbf{Noise reduction} & \textbf{AI on device} & \textbf{Cost / openness} \\ \midrule
+Littmann CORE & Bluetooth & Active noise cancelling & App / cloud & High, closed \\
+Thinklabs One & Wired 3.5\,mm & Analog filtering & None & High, closed \\
+Wavelet methods & -- & Wavelet thresholding & None & Research code \\
+\textbf{Spondon} & \textbf{Wi-Fi} & \textbf{Noise profile + U-Net} & \textbf{Yes, offline} & \textbf{Low, open} \\ \bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Discussion}
+Spondon combines low-cost parts with offline, on-device processing. Besides a trained denoiser, it can learn the noise of the specific device from a short covered-microphone recording, and its firmware can record with the Wi-Fi radio silent.
+
+% ==================== CHAPTER 3 ====================
+\chapter{Methodology and System Design}
+
+\section{Introduction}
+This chapter describes the hardware, the firmware, the app architecture, and the signal-processing and machine-learning pipeline.
+
+\section{System Architecture}
+Figure~\ref{fig:architecture} shows the three parts of the system: the acquisition hardware, the Wi-Fi link and the Android app.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{01_system_architecture.png}
+    \caption{System architecture}
+    \label{fig:architecture}
+\end{figure}
+
+\section{Hardware Components and Circuit Design}
+Table~\ref{tab:hw_components} lists the parts. Figure~\ref{fig:hwblock} separates the power path from the signal path. The two RC filters marked as noise fixes reduce electrical hiss (Section~\ref{sec:noise_hw}).
+
+\begin{table}[H]
+\centering
+\small
+\caption{Hardware components}
+\label{tab:hw_components}
+\begin{tabularx}{\textwidth}{@{}lp{3.3cm}X@{}}
+\toprule
+\textbf{\#} & \textbf{Component} & \textbf{Role} \\ \midrule
+1 & ESP32-S3 & Microcontroller: 12-bit ADC (GPIO 4, ADC1 channel 3), Wi-Fi hotspot, WebSocket server \\
+2 & MAX4466 module & Electret microphone with adjustable-gain preamplifier (25$\times$ to 125$\times$) \\
+3 & LM2596 module & Step-down converter, battery voltage to 5\,V for the ESP32-S3 \\
+4 & Slide switch & Main power on/off \\
+5 & CA-033-T module & USB Type-C Li-Po charger \\
+6 & Li-Po 3.7\,V cells (2) & Rechargeable power supply \\
+7 & Stethoscope chest-piece and tube & Acoustic coupling from the chest to the microphone \\
+8 & Battery holder, wires, 3D-printed case & Assembly and enclosure \\ \bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{02_hardware_block.png}
+    \caption{Hardware block diagram: power path and signal path}
+    \label{fig:hwblock}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.62\textwidth]{circuit_wiring.jpeg}
+    \caption{Wiring of the prototype}
+    \label{fig:circuit}
+\end{figure}
+
+\section{3D Case and Prototype}
+A two-piece snap-fit case holds the battery, the converter, the ESP32-S3 and the microphone. The stethoscope tube enters through a 1.7\,cm bore at the front, the switch sits on the side and the USB-C port at the back (Figure~\ref{fig:prototype}).
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[height=5.0cm,width=\textwidth,keepaspectratio]{prototype_1.jpeg}
+        \caption{Closed case with chest-piece}
+    \end{subfigure}\hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[height=5.0cm,width=\textwidth,keepaspectratio]{prototype_2.jpeg}
+        \caption{Electronics inside}
+    \end{subfigure}
+    \caption{Hardware prototype}
+    \label{fig:prototype}
+\end{figure}
+
+\section{Reducing Electrical Noise in Hardware}
+\label{sec:noise_hw}
+The hiss has two sources. The microphone amplifier and the ADC make their own noise, and Wi-Fi transmissions pull current spikes from the 3.3\,V supply that also feeds the microphone. We propose the following fixes. The firmware changes are written; the circuit changes have not yet been fitted to the prototype, and none has been measured yet (the app's ``Hiss level'' readout is provided for this):
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Gain setting.} The MAX4466 trimmer is set so that deep breaths use one third to one half of the ADC range. Too much analog gain amplifies the microphone's own noise and clips loud sounds.
+    \item \textbf{Supply filter.} The microphone is fed through 100\,$\Omega$ with 100\,$\mu$F and 100\,nF to ground at the module.
+    \item \textbf{Anti-alias filter.} 1\,k$\Omega$ in series and 47\,nF to ground at GPIO~4 (cut-off about 3.4\,kHz), so noise above 8\,kHz cannot fold into the audio band.
+    \item \textbf{Layout.} Short twisted microphone wires, a single ground point, and distance from the LM2596 coil.
+    \item \textbf{Firmware.} Four-times oversampling and quiet recording (Section~\ref{sec:firmware}).
+\end{itemize}
+
+\section{ESP32-S3 Firmware}
+\label{sec:firmware}
+The revised firmware (Figure~\ref{fig:firmware}) has been written but not yet compiled for or tested on the device; the first firmware, which streamed at 16\,kHz with 2$\times$ averaging, is the one the prototype ran. The revised firmware runs the ADC in continuous DMA mode at 64\,kHz. Every four readings are averaged into one 16\,kHz sample, which lowers random ADC noise. A one-pole DC blocker with a cut-off near 1\,Hz removes the microphone bias. (An earlier version used a much faster DC blocker that acted as a 160\,Hz high-pass filter and removed most of the breath sound.)
+
+The ESP32-S3 runs its own Wi-Fi hotspot (\texttt{Spondon-ESP32S3}, 192.168.4.1) at reduced transmit power. The app talks to a WebSocket server on port 81 with short text commands:
+\begin{itemize}[leftmargin=1.5em]
+    \item \texttt{START}/\texttt{STOP}: live streaming in 32\,ms packets, used to place the chest-piece.
+    \item \texttt{CAPTURE n}: quiet recording of $n$ seconds (Figure~\ref{fig:sequence}). The samples go into RAM (PSRAM when present) while the radio sends nothing and runs at its lowest power. When the time is up, the firmware sends \texttt{DONE}, the audio in 4\,KB chunks, and \texttt{END}.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[height=0.72\textheight,width=\textwidth,keepaspectratio]{03_firmware_flowchart.png}
+    \caption{Firmware flowchart}
+    \label{fig:firmware}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{04_quiet_capture_sequence.png}
+    \caption{Quiet recording message sequence between the app and the ESP32-S3}
+    \label{fig:sequence}
+\end{figure}
+
+\section{Application Workflow and Data Flow}
+Figure~\ref{fig:userflow} shows how a user moves through the app, and Figure~\ref{fig:dfd} shows how data moves between the processes and the stores.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[height=0.72\textheight,width=\textwidth,keepaspectratio]{06_app_user_flow.png}
+    \caption{App user flowchart}
+    \label{fig:userflow}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{07_data_flow.png}
+    \caption{Data flow diagram (level 1)}
+    \label{fig:dfd}
+\end{figure}
+
+\section{Signal Processing and AI Pipeline}
+Figure~\ref{fig:pipeline} shows the steps every recording goes through on the phone.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[height=0.72\textheight,width=\textwidth,keepaspectratio]{05_dsp_ml_pipeline.png}
+    \caption{Signal processing and AI pipeline}
+    \label{fig:pipeline}
+\end{figure}
+
+\subsection{Pre-processing and STFT}
+The mean is removed and a second-order Butterworth high-pass filter at 45\,Hz removes handling rumble. The short-time Fourier transform uses 512-point frames (32\,ms), a hop of 128 samples and a square-root Hann window, which reconstructs the signal exactly by overlap-add.
+
+\subsection{U-Net denoiser}
+The spectrogram is cut into $256\times256$ patches (256 frequency bins, 2.07\,s) with 50\,\% overlap. Each patch is log-scaled relative to its own mean, which makes the network independent of the recording level. The U-Net (Figure~\ref{fig:unet}, \DenParams{} parameters) predicts a mask $M$ between 0 and 1. Overlapping masks are blended with a Hann window.
+
+\subsection{Hiss gain from the noise profile}
+The device's hiss is steady, so its power $\lambda(f)$ at each frequency bin can be learned once. It comes from a 3-second \emph{noise profile} recorded with the microphone covered. (The stand-alone hiss remover in the code can also estimate it from the quietest 15\,\% of frames, the breath pauses; this is used in the comparison below.) For frame $t$ and bin $f$ with spectrum $X$:
+\begin{align}
+\gamma_t(f) &= \frac{|X_t(f)|^2}{\beta\lambda(f)}, \qquad
+\xi_t(f) = \alpha\,\frac{G_{t-1}^2(f)\,|X_{t-1}(f)|^2}{\beta\lambda(f)} + (1-\alpha)\max\big(\gamma_t(f)-1,\,0\big),\\
+G_t(f) &= B(f)\cdot\max\!\left(\frac{\xi_t(f)}{1+\xi_t(f)},\; G_{\min}\right),
+\end{align}
+with $\alpha=0.98$ (decision-directed smoothing~\cite{ephraim}), over-subtraction $\beta$ and floor $G_{\min}$ set by the strength (Light 1.0 / $-20$\,dB, Normal 1.6 / $-30$\,dB, Strong 2.5 / $-38$\,dB). The gain is smoothed across neighbouring bins. $B(f)$ keeps 70\,Hz to 1.8\,kHz and fades to zero at 2.5\,kHz, the range that holds breath sounds, wheezes and crackles.
+
+\subsection{Combining and reconstruction}
+When a noise profile is saved, the final mask is $\max(M, G)$ at each time-frequency cell; otherwise it is $M$. It is multiplied by the band weight $B(f)$, applied to the spectrum, and turned back into sound by overlap-add. This order was chosen on the validation set (100 recordings, synthetic noise at 0, 5 and 10\,dB): U-Net with band limit gave 7.0 / 11.4 / 15.2\,dB SI-SDR, the combination with the noise profile 7.0 / 11.5 / 15.2\,dB, and running the hiss remover \emph{before} the U-Net only 4.3 / 8.5 / 12.1\,dB, because the U-Net was trained on unprocessed noisy input. On synthetic noise the profile adds little; it is kept because the real device's noise may differ from the training noise.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{08_unet_architecture.png}
+    \caption{U-Net denoiser architecture}
+    \label{fig:unet}
+\end{figure}
+
+\subsection{Normal / Critical classifier}
+The classifier (Figure~\ref{fig:cnn}, \ClsParams{} parameters) takes the same $256\times256$ patches. Four convolution blocks with batch normalisation and max-pooling are followed by global average pooling, dropout and a two-way output. For a whole recording the app averages $P(\text{Critical})$ over all windows and compares it with a threshold of \ClsThr{} chosen on the validation set.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{09_classifier_architecture.png}
+    \caption{Classifier architecture}
+    \label{fig:cnn}
+\end{figure}
+
+\section{Model Training}
+Figure~\ref{fig:training} summarises the training pipeline. The scripts are in the \texttt{ml/} folder of the project.
+
+\subsection{Dataset}
+Both networks were trained on SPRSound~\cite{sprsound}, an open database of paediatric respiratory sounds recorded with an electronic stethoscope at 8\,kHz. Each recording is labelled Normal, CAS (continuous adventitious sounds, wheeze-type), DAS (discontinuous, crackle-type), CAS \& DAS, or Poor Quality. We dropped the \DataPoor{} Poor Quality recordings, resampled the rest to 16\,kHz, and defined \emph{Critical} as CAS, DAS or CAS \& DAS. The split is by patient (70/15/15), so no child appears in two sets (Table~\ref{tab:dataset}).
+
+\input{generated/dataset_table.tex}
+
+\subsection{Denoiser training}
+Clean training examples are random 2.07\,s crops of the recordings. Synthetic electrical noise is added at an SNR between $-5$ and 20\,dB. The noise mixes one to three of: white, pink, brown and tilted-spectrum noise, 50/60\,Hz hum with harmonics, and a Wi-Fi-like burst buzz repeating 15.6 to 62.5 times per second. The loss compares the masked noisy magnitude with the clean magnitude after compression with power 0.3:
+\begin{equation}
+\mathcal{L} = \operatorname{mean}\left|\,(\hat M\,|X|)^{0.3} - |S|^{0.3}\right|.
+\end{equation}
+Training used AdamW with a one-cycle learning-rate schedule, \DenEpochs{} epochs of 2,000 examples, on an Apple M-series GPU.
+
+\subsection{Classifier training}
+A wheeze or crackle may fill only part of a recording, but the label belongs to the whole recording. Training therefore uses groups of four random windows from the same recording and scores each group by the mean $P(\text{Critical})$, the same rule the app applies to a whole recording (multiple-instance learning). Each step draws eight recordings, half Normal and half Critical. Augmentation adds synthetic electrical noise (40\,\% of examples, 0--30\,dB SNR), applies the app's 70\,Hz--2.5\,kHz band limit (30\,\%) so that the classifier also works on cleaned audio, and applies SpecAugment frequency and time masks~\cite{specaugment}. The loss is binary cross-entropy on the group score with label smoothing 0.05; training ran for 45 epochs of 110 steps with AdamW and a one-cycle schedule (peak learning rate $10^{-3}$). The epoch with the best validation AUC was kept (epoch \ClsEpoch{}), and the threshold was set on the validation set to maximise the mean of sensitivity and specificity. The classifier was scored on the test set once, at the end. (For the denoiser, the test set was run twice: once before and once after the cleaning order was changed. The order itself was chosen on the validation set.)
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[height=0.62\textheight,width=\textwidth,keepaspectratio]{10_training_pipeline.png}
+    \caption{Training pipeline}
+    \label{fig:training}
+\end{figure}
+
+Both models were exported to ONNX (opset 17) and checked against PyTorch (maximum output difference below $10^{-3}$). The app runs them with ONNX Runtime Mobile.
+
+% ==================== CHAPTER 4 ====================
+\chapter{Implementation, Results and Discussion}
+
+\section{Experimental Setup}
+The app is written in Java for Android 8.0 and newer (API 26--34) with Material Components, ONNX Runtime Mobile 1.18, CameraX and OkHttp. The firmware targets the ESP32-S3 with Arduino core 3.x and uses no external libraries. Training used Python 3.12, PyTorch 2 and scikit-learn. All results in this chapter were produced by \texttt{ml/evaluate.py}, which runs a copy of the app's own pipeline on the test patients.
+
+\section{Mobile Application}
+The app has four tabs (Figure~\ref{fig:screens}):
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Tutorial:} a camera view with an overlay showing where to place the chest-piece.
+    \item \textbf{Live Audio:} connect the device or upload a file, choose the chest position, record (live or quiet), set up the noise profile, remove noise, and see the Normal/Critical result, the waveform and the breathing envelope.
+    \item \textbf{Library:} play, compare raw and cleaned sound, view the spectrogram report, rename, delete, or assign to a patient.
+    \item \textbf{Patients:} simple patient records with their recordings.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[t]{0.32\textwidth}\centering\screenshot{screen_live_audio.png}{Live Audio}\caption{Live Audio}\end{subfigure}\hfill
+    \begin{subfigure}[t]{0.32\textwidth}\centering\screenshot{screen_result.png}{Result card}\caption{Result}\end{subfigure}\hfill
+    \begin{subfigure}[t]{0.32\textwidth}\centering\screenshot{screen_library.png}{Library}\caption{Library}\end{subfigure}
+    \caption{Application screens}
+    \label{fig:screens}
+\end{figure}
+
+\section{Evaluation Metrics}
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{SI-SDR and SNR (dB)} between the output and the clean recording, both limited to the 70\,Hz--2.5\,kHz lung band. Higher is better.
+    \item \textbf{Accuracy, sensitivity} (critical recordings found), \textbf{specificity} (normal recordings correctly passed), \textbf{precision, F1, AUC}, and the \textbf{score} $=(\text{sensitivity}+\text{specificity})/2$ used in the ICBHI and SPRSound challenges.
+\end{itemize}
+
+\section{Noise Removal Results}
+Each of the \ClsN{} test recordings was mixed with a new random electrical noise at 0, 5 and 10\,dB SNR. A separate 3-second piece of the same noise served as the noise profile, as the covered-microphone recording does on the device. Table~\ref{tab:denoise} and Figure~\ref{fig:denoise} compare the methods.
+
+\input{generated/denoise_table.tex}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{res_denoising_comparison.png}
+    \caption{Noise removal on the test set (SI-SDR in the lung band)}
+    \label{fig:denoise}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{res_spectrogram_example.png}
+    \caption{Spectrograms of a test recording: original, with 5\,dB electrical noise, and after the app's cleaning}
+    \label{fig:spectro}
+\end{figure}
+
+On the two bundled real recordings (made with an analog microphone), the app's cleaning changed the 150--600\,Hz band by $-3.1$ and $-0.4$\,dB in the loudest fifth of frames (breathing), by $-9.3$ and $-7.9$\,dB in the quietest fifth (pauses, mostly noise), and removed the band above 2.5\,kHz by more than 50\,dB. So breath sounds are largely kept while the noise between breaths is reduced.
+
+\section{Normal / Critical Classification Results}
+Table~\ref{tab:cls} reports the classifier on the \ClsN{} test recordings (\ClsNcrit{} Critical, \ClsNnorm{} Normal) under three conditions: the original recordings passed through the app's cleaning, the same recordings with 10\,dB electrical noise added and then cleaned, and the raw recordings without cleaning. Figure~\ref{fig:cm} shows the confusion matrix and ROC curves, and Figure~\ref{fig:curves} the training curves.
+
+\input{generated/classifier_table.tex}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{res_classifier_cm_roc.png}
+    \caption{Classifier on the test set: (a) confusion matrix for the app pipeline, (b) ROC curves}
+    \label{fig:cm}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{res_training_curves.png}
+    \caption{Training curves: (a) denoiser loss, (b) classifier accuracy and validation AUC}
+    \label{fig:curves}
+\end{figure}
+
+\section{Software Tests}
+The JUnit suite \texttt{AudioDspAndOnnxTest} checks the signal-processing code and both ONNX models on a desktop JVM (Table~\ref{tab:tests}).
+
+\input{generated/tests_table.tex}
+
+\section{Clinical Evaluation}
+The prototype has not yet been evaluated by physicians. Appendix~\ref{app:form} contains the evaluation form we will use. Until such an evaluation is done, no claim is made about clinical usefulness.
+
+\section{Discussion}
+\begin{itemize}[leftmargin=1.5em]
+    \item The retrained U-Net gives most of the improvement, about 10\,dB SI-SDR over the noisy input at every noise level. The statistical hiss remover alone is weaker but needs no training, and its noise profile adapts to each device.
+    \item The original U-Net from the first version of the project was worse than doing nothing at 0\,dB input: it removed lung sound together with the noise. Retraining with realistic electrical noise fixed this.
+    \item Hiss that lies under a breath, in the same frequencies, can only be reduced partly. Better hardware is the real fix for that part.
+    \item The denoiser was tested with synthetic noise. Its effect on the real device's noise still has to be measured.
+    \item The classifier finds most crackle-type recordings, but it misses most recordings with wheezes only (see the note under Table~\ref{tab:cls}); the test set has few of them, so this number is uncertain. Its specificity is lower than its sensitivity, so it produces false alarms. This fits a screening aid, where a missed abnormal sound is worse than a second listen, but the threshold can be moved if fewer false alarms are wanted.
+    \item With added electrical noise, sensitivity drops and specificity rises: noise that survives cleaning makes recordings look less abnormal to the classifier.
+    \item The classifier was trained on children's recordings made with a commercial electronic stethoscope. Its accuracy on adults and on the Spondon hardware has not been measured yet and is likely to be lower.
+\end{itemize}
+
+% ==================== CHAPTER 5 ====================
+\chapter{Societal, Health, Ethical and Legal Considerations}
+
+\section{Health and Safety}
+Spondon is a screening and teaching aid, not a diagnostic device. A Critical result means ``listen again and consider further assessment''; a Normal result does not rule out disease. The device runs on low-voltage batteries. The charger must match the battery arrangement: two cells in series need a two-cell (8.4\,V) charger.
+
+\section{Ethical and Privacy Considerations}
+All processing and storage happen on the phone. No audio or patient data is sent to a server. The training data is an open, anonymised research database (SPRSound); its licence terms should be checked before any non-academic use.
+
+\section{Legal Considerations}
+Using Spondon for diagnosis would require medical-device approval, which this academic prototype does not have.
+
+% ==================== CHAPTER 6 ====================
+\chapter{Complex Engineering Problems}
+
+\section{Removing Device-Specific Electrical Noise}
+The hiss is present even when the microphone is covered, overlaps the lung band, and depends on the individual device. A fixed filter cannot remove it without removing breath sounds. Spondon applies a U-Net trained on realistic electrical noise and, when available, combines it with a decision-directed Wiener gain tuned to a covered-microphone recording of the specific device.
+
+\section{Wi-Fi Interference on the Microphone Supply}
+Wi-Fi bursts from the same board couple into the microphone supply. The quiet recording protocol removes this source by keeping the radio silent during recording, at the cost of needing enough memory for the whole recording.
+
+\section{Honest Evaluation with Limited Data}
+With \DataRecordings{} recordings from \DataPatients{} children, splitting by recording would put the same child in training and test data and inflate the results. Splitting by patient, choosing the epoch and threshold on validation data, and using the test set once avoids this.
+
+% ==================== CHAPTER 7 ====================
+\chapter{Conclusion}
+
+\section{Summary}
+Spondon is a low-cost wireless stethoscope prototype with an offline Android app. A revised firmware that oversamples the ADC and can record with the radio silent is written and awaits testing on the device. The app removes the device's hiss with a U-Net trained for this project, optionally combined with a noise profile of the device, and a binary classifier flags recordings with wheezes or crackles. On held-out test patients the classifier reached \ClsAcc{}\,\% accuracy and an AUC of \ClsAuc{}.
+
+\section{Limitations}
+\begin{itemize}[leftmargin=1.5em]
+    \item The models were trained and tested on paediatric recordings from another stethoscope, not on recordings from the Spondon device.
+    \item The denoiser was evaluated with synthetic electrical noise, not with the device's measured noise.
+    \item ``Critical'' groups wheezes and crackles together; the app does not say which one was heard or where in the recording.
+    \item No clinical evaluation has been done yet.
+    \item The revised firmware (4$\times$ oversampling, quiet recording) and the proposed circuit fixes have not yet been tested on the hardware.
+    \item The app was built and its unit tests pass, but at the time of writing it had not yet been run on a phone.
+\end{itemize}
+
+\section{Future Work}
+\begin{itemize}[leftmargin=1.5em]
+    \item Record a dataset with the Spondon device and doctors' labels, and fine-tune both models on it.
+    \item Separate wheezes and crackles and mark their time in the recording.
+    \item Replace the analog microphone with an I2S digital microphone (for example INMP441), which avoids the ESP32-S3's ADC noise.
+    \item Run a clinical evaluation with the form in Appendix~\ref{app:form}.
+\end{itemize}
+
+% ==================== REFERENCES ====================
+\begin{thebibliography}{9}
+\addcontentsline{toc}{chapter}{References}
+\bibitem{sprsound} Q.~Zhang \textit{et al.}, ``SPRSound: Open-source SJTU paediatric respiratory sound database,'' \textit{IEEE Transactions on Biomedical Circuits and Systems}, vol.~16, no.~5, pp.~867--881, 2022.
+\bibitem{icbhi} B.~M.~Rocha \textit{et al.}, ``An open access database for the evaluation of respiratory sound classification algorithms,'' \textit{Physiological Measurement}, vol.~40, no.~3, 035001, 2019.
+\bibitem{unet} O.~Ronneberger, P.~Fischer and T.~Brox, ``U-Net: Convolutional networks for biomedical image segmentation,'' in \textit{MICCAI}, 2015, pp.~234--241.
+\bibitem{ephraim} Y.~Ephraim and D.~Malah, ``Speech enhancement using a minimum mean-square error short-time spectral amplitude estimator,'' \textit{IEEE Transactions on Acoustics, Speech, and Signal Processing}, vol.~32, no.~6, pp.~1109--1121, 1984.
+\bibitem{specaugment} D.~S.~Park \textit{et al.}, ``SpecAugment: A simple data augmentation method for automatic speech recognition,'' in \textit{Interspeech}, 2019, pp.~2613--2617.
+\bibitem{esp} Espressif Systems, \textit{ESP32-S3 Technical Reference Manual}, 2024.
+\bibitem{max4466} Maxim Integrated, \textit{MAX4465--MAX4469 Micropower Microphone Amplifiers} datasheet.
+\bibitem{onnx} ONNX Runtime developers, \textit{ONNX Runtime}, \url{https://onnxruntime.ai}.
+\end{thebibliography}
+
+% ==================== APPENDIX ====================
+\appendix
+\chapter{Clinical Evaluation Form}
+\label{app:form}
+To be filled in by each physician after using the prototype on at least five patients.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}Xccccc@{}}
+\toprule
+\textbf{Statement} (1 = strongly disagree, 5 = strongly agree) & 1 & 2 & 3 & 4 & 5 \\ \midrule
+The cleaned recording is free of disturbing hiss. & $\square$ & $\square$ & $\square$ & $\square$ & $\square$ \\
+Breath sounds are preserved after cleaning. & $\square$ & $\square$ & $\square$ & $\square$ & $\square$ \\
+Wheezes and crackles are still audible after cleaning. & $\square$ & $\square$ & $\square$ & $\square$ & $\square$ \\
+The Normal/Critical result agreed with my own assessment. & $\square$ & $\square$ & $\square$ & $\square$ & $\square$ \\
+The app is easy to use during an examination. & $\square$ & $\square$ & $\square$ & $\square$ & $\square$ \\
+The device is comfortable to hold and place. & $\square$ & $\square$ & $\square$ & $\square$ & $\square$ \\ \bottomrule
+\end{tabularx}
+\end{table}
+
+\noindent Physician name and speciality: \hrulefill \\[8pt]
+Number of patients examined: \hrulefill \quad Date: \hrulefill \\[8pt]
+Comments: \hrulefill \\[8pt]
+\hrulefill
+
+\end{document}

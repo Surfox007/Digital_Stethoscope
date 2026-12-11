@@ -1,0 +1,6 @@
+{
+ "denoise_seconds_20s": 0.9503983000176959,
+ "denoiser_params": 1577489,
+ "denoiser_onnx_kb": 6165,
+ "apk_mb": 43.9
+}

@@ -1,0 +1,2 @@
+-keep class ai.onnxruntime.** { *; }
+-keep class com.spondon.lungdenoiser.model.** { *; }

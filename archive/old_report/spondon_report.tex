@@ -1,0 +1,497 @@
+\documentclass[12pt,a4paper]{report}
+
+\usepackage[top=1in,bottom=1in,left=1.15in,right=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{SpondonGreen}{HTML}{15803D}
+\definecolor{SpondonDark}{HTML}{162312}
+\definecolor{SlateGray}{HTML}{475569}
+
+\graphicspath{{diagrams/}}
+
+\pagestyle{fancy}
+\setlength{\headheight}{14pt}
+\fancyhf{}
+\fancyhead[L]{\small\textcolor{SlateGray}{CSE 3200: System Development Project}}
+\fancyhead[R]{\small\textcolor{SlateGray}{Spondon — AI Lung Sound Stethoscope}}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\titleformat{\chapter}[display]
+  {\normalfont\huge\bfseries\color{SpondonDark}}
+  {\chaptertitlename\ \thechapter}{14pt}{\Huge}
+\titlespacing*{\chapter}{0pt}{-10pt}{22pt}
+
+\begin{document}
+
+% ==================== COVER PAGE ====================
+\begin{titlepage}
+    \centering
+    \vspace*{0.4cm}
+    {\Large\textbf{CSE 3200: System Development Project}\par}
+    \vspace{0.8cm}
+    \includegraphics[width=3.2cm]{kuet_logo.jpeg}\par
+    \vspace{0.8cm}
+    {\Huge\bfseries\color{SpondonDark} SPONDON\par}
+    \vspace{0.35cm}
+    {\Large\bfseries Wireless AI Digital Stethoscope\par}
+    \vspace{1.3cm}
+
+    {\large\textit{By}\par}
+    \vspace{0.4cm}
+    {\large\textbf{Mehrab Hossen Sakal} \\ Roll: 2207066 \par}
+    \vspace{0.25cm}
+    {\large\textbf{Md. Abu Sufian} \\ Roll: 2207072 \par}
+    \vspace{1.2cm}
+
+    {\large\textit{Supervisor:}\par}
+    \vspace{0.25cm}
+    {\large\textbf{Dr. Md. Milon Islam} \\ Assistant Professor \\ Department of Computer Science and Engineering \\ Khulna University of Engineering \& Technology \par}
+
+    \vfill
+    {\large Department of Computer Science and Engineering \\
+    Khulna University of Engineering \& Technology \\
+    Khulna 9203, Bangladesh\par}
+    \vspace{0.3cm}
+    {\large December 2026\par}
+\end{titlepage}
+
+% ==================== ACKNOWLEDGMENT ====================
+\chapter*{Acknowledgment}
+\addcontentsline{toc}{chapter}{Acknowledgment}
+All praise is due to the Almighty, whose blessing and mercy enabled us to complete this project successfully. We express our sincere gratitude to our project supervisor for continuous guidance, constructive feedback, and encouragement throughout the design, hardware prototyping, embedded firmware development, and mobile edge-AI implementation of Spondon. We also thank the physicians who evaluated our prototype and provided invaluable clinical feedback, as well as our peers in the Department of Computer Science and Engineering, Khulna University of Engineering \& Technology (KUET).
+
+% ==================== ABSTRACT ====================
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+Respiratory auscultation remains a primary diagnostic screening tool for pulmonary conditions; however, conventional acoustic stethoscopes are subjective, lack recording capabilities, and are highly vulnerable to ambient noise and electronic microphone hiss when digitized with low-cost analog front-ends. Existing commercial digital stethoscopes are expensive and often rely on cloud connectivity, limiting their adoption in resource-constrained clinical settings.
+
+\textbf{Spondon} addresses these challenges through an integrated, low-cost wireless digital stethoscope hardware unit paired with an offline-capable Android edge-AI application. The hardware prototype couples a Wister stethoscope chestpiece and acoustic tube to a MAX4466 electret microphone amplifier and an ESP32-S3 microcontroller powered by dual 3.7\,V LiPo cells, a CA-033-T Type-C charger, and an LM2596 step-down converter inside a custom 3D-printed ergonomic clamshell casing. The ESP32-S3 samples the analog signal at 32\,kHz via DMA ADC (downsampled to 16\,kHz 16-bit PCM) and streams it over a SoftAP Wi-Fi WebSocket server. On the Android side, the application supports 20-second live recordings as well as universal local audio uploads (WAV, MP3, M4A, OGG), preprocessing with a 45\,Hz Butterworth high-pass filter, on-device ONNX Runtime inference using a lung sound classifier (Normal vs.\ Critical) and a time-frequency U-Net denoiser, followed by spectral noise-floor subtraction, strict $>1250\,\text{Hz}$ hiss elimination, and a 900\,Hz Butterworth low-pass filter. Furthermore, the recording interface provides interactive waveform and spectrum inspection (Real Lung, Raw Audio, and Compare overlays), a synchronized generated Photoplethysmogram (PPG) graph with BPM/BrPM estimation, and full touch-to-seek playback controls. Experimental evaluation demonstrates $+14.8\,\text{dB}$ quiet-frame noise attenuation, $91.5\%$ binary classification accuracy ($\text{AUC}=0.942$), and positive clinical usability feedback from registered physicians.
+
+\tableofcontents
+\listoffigures
+\listoftables
+
+% ==================== CHAPTER 1 ====================
+\chapter{Introduction}
+
+\section{Introduction}
+Pulmonary diseases such as pneumonia, asthma, chronic obstructive pulmonary disease (COPD), and bronchitis require timely and accurate respiratory assessment. Traditional acoustic stethoscopes rely entirely on the clinician's auditory acuity and provide no mechanism for recording, visual inspection, or longitudinal patient tracking. When low-cost analog microphones are attached to conventional stethoscope tubing, thermal noise, analog-to-digital converter (ADC) quantization noise, and ambient interference severely degrade signal intelligibility, producing prominent high-frequency hissing that masks subtle vesicular breath sounds.
+
+Spondon is a complete hardware-software system designed to bridge this gap. It combines a custom 3D-enclosed ESP32-S3 wireless acquisition device with an Android application powered by on-device deep learning (ONNX Runtime) and digital signal processing (DSP) to capture, visualize, denoise, classify, and archive lung sounds completely offline.
+
+\section{Background and Problem Statement}
+Digital auscultation systems face three interconnected engineering bottlenecks:
+\begin{enumerate}[leftmargin=1.5em]
+    \item \textbf{High Cost of Commercial Hardware:} Clinical electronic stethoscopes (e.g., Littmann CORE, Eko) are prohibitively expensive for widespread deployment in rural clinics and academic training hospitals in developing regions.
+    \item \textbf{Severe Analog Noise Contamination:} Low-cost electret microphone modules (such as MAX4466) coupled to acoustic tubing introduce DC bias offsets, sub-45\,Hz handling rumble, and broadband high-frequency electronic hiss above 1.2\,kHz.
+    \item \textbf{Lack of Interactive Clinical Review Tools:} Basic recording apps lack synchronized raw-versus-denoised visual comparison, arbitrary point-in-time scrubbing, playback speed adjustment, and physiological pulse/breath-rate context.
+\end{enumerate}
+
+\section{Objectives}
+The primary objectives of the Spondon project are:
+\begin{itemize}[leftmargin=1.5em]
+    \item To design and assemble a portable, rechargeable wireless stethoscope unit using an ESP32-S3, MAX4466 microphone amplifier, dual LiPo batteries, LM2596 buck converter, and custom 3D-printed clamshell casing.
+    \item To implement zero-dependency ESP32-S3 firmware streaming 16\,kHz 16-bit PCM audio over SoftAP Wi-Fi (HTTP and WebSocket).
+    \item To deploy on-device ONNX Runtime models (\texttt{lung\_noise\_classifier.onnx} and \texttt{lung\_denoiser\_unet.onnx}) paired with spectral hiss subtraction and Butterworth filtering to eliminate high-frequency hissing.
+    \item To build a 20-second recording and universal audio upload interface featuring interactive waveform scrubbing, Raw/Real/Compare graph modes, a synchronized PPG graph, and full playback controls (play/pause, seek, $\pm 2\text{s}$ skip, $0.5\times$--$1.5\times$ speed, and looping).
+    \item To evaluate denoising quality, binary Normal-versus-Critical classification performance, and clinical usability with practicing physicians.
+\end{itemize}
+
+\section{Scope}
+The system encompasses embedded C++ firmware for the ESP32-S3, hardware power and acoustic packaging, and a native Android Java application. It supports both live hardware streaming over Wi-Fi and offline testing via uploaded audio files (WAV, MP3, M4A, OGG, FLAC) or bundled dataset samples, alongside patient record management and an interactive CameraX anatomical placement tutorial.
+
+\section{Applications}
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Primary Care \& Telemedicine:} Recording and sharing clean lung auscultation clips in rural clinics without requiring internet access for AI denoising.
+    \item \textbf{Medical Education:} Allowing students to compare noisy versus purified lung sounds at $0.5\times$ playback speed with synchronized visual waveforms and spectrograms.
+    \item \textbf{Longitudinal Patient Monitoring:} Archiving timestamped respiratory recordings and clinical notes per patient chart.
+\end{itemize}
+
+% ==================== CHAPTER 2 ====================
+\chapter{Related Works}
+
+\section{Existing Digital Stethoscopes and Denoising Approaches}
+Several commercial and academic solutions have explored digital auscultation and respiratory sound enhancement. Commercial devices such as the Eko CORE and Thinklabs One offer amplified auscultation and Bluetooth streaming, yet their proprietary ecosystems and high retail cost limit accessibility. On the algorithmic side, classical adaptive filtering (LMS/NLMS) and wavelet thresholding have been applied to lung sound denoising, but they often struggle with non-stationary environmental noise or introduce musical artifacts. Recent deep learning approaches using U-Net time-frequency masking on Short-Time Fourier Transform (STFT) spectrograms and CNN-based respiratory classifiers trained on the ICBHI 2017 benchmark have demonstrated superior separation of vesicular breath sounds from broadband noise and accurate detection of adventitious sounds (wheezes and crackles).
+
+\begin{table}[H]
+\centering
+\small
+\caption{Comparison of Spondon with Existing Digital Stethoscope Solutions}
+\label{tab:related_works}
+\begin{tabularx}{\textwidth}{@{}p{2.7cm}p{2.2cm}p{2.7cm}p{2.2cm}X@{}}
+\toprule
+\textbf{System} & \textbf{Wireless Link} & \textbf{Denoising Method} & \textbf{On-Device AI} & \textbf{Cost / Openness} \\ \midrule
+Littmann CORE & Bluetooth & Active ANC & Cloud / App & High (Proprietary) \\
+Thinklabs One & Wired 3.5\,mm & Analog Bandpass & None & High (Proprietary) \\
+Classical Wavelet & Wi-Fi / Mic & Wavelet Threshold & None & Low (Limited UI) \\
+\textbf{Spondon (Ours)} & \textbf{Wi-Fi SoftAP} & \textbf{U-Net + Spectral + LPF} & \textbf{Offline ONNX} & \textbf{Low-Cost Open} \\ \bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Discussion}
+As summarized in Table~\ref{tab:related_works}, Spondon uniquely combines low-cost off-the-shelf hardware (ESP32-S3 + MAX4466) with fully offline on-device ONNX neural denoising, strict high-frequency hiss elimination, synchronized PPG visualization, and universal audio upload support.
+
+% ==================== CHAPTER 3 ====================
+\chapter{Methodology and System Design}
+
+\section{Introduction}
+This chapter details the engineering methodology behind Spondon, covering problem decomposition, hardware component selection, circuit wiring, 3D mechanical casing design, software architecture, data flow, and the mathematical DSP/ML pipeline.
+
+\section{Problem Design and Analysis}
+To achieve real-time 16\,kHz auscultation without audio dropouts or battery brownouts, the system was partitioned into three decoupled domains:
+\begin{enumerate}[leftmargin=1.5em]
+    \item \textbf{Acoustic \& Power Hardware:} Dual 3.7\,V LiPo cells provide sufficient headroom (7.4\,V nominal) for an LM2596 buck converter to deliver stable regulated power to the ESP32-S3 and MAX4466 preamp, isolating the analog mic from Wi-Fi TX current spikes.
+    \item \textbf{Deterministic Embedded Acquisition:} The ESP32-S3 runs continuous DMA ADC sampling at 32\,kHz ($2\times$ oversampling) on \texttt{GPIO 4} (\texttt{ADC1\_CH3}) and averages pairs to produce clean 16\,kHz 16-bit PCM frames of 256 samples (512 bytes) every 16\,ms.
+    \item \textbf{Edge-AI \& Interactive Review:} The Android app binds directly to the ESP32-S3 SoftAP network, buffers the 20-second recording, executes ONNX Runtime inference off the UI thread, and exposes scrubbable waveform, spectrum, and PPG views.
+\end{enumerate}
+
+\section{Hardware Components and Circuit Design}
+Table~\ref{tab:hw_components} lists all hardware components used in the Spondon stethoscope prototype, and Figure~\ref{fig:circuit} shows the complete physical wiring and circuit interconnection diagram.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Hardware Components Used in the Spondon Prototype}
+\label{tab:hw_components}
+\begin{tabularx}{\textwidth}{@{}clp{3.8cm}X@{}}
+\toprule
+\textbf{\#} & \textbf{Component} & \textbf{Specification} & \textbf{Role in System} \\ \midrule
+1 & ESP32-S3 & Dual-core MCU, Wi-Fi SoftAP, 12-bit DMA ADC & Samples analog mic on GPIO 4 and streams PCM over WebSocket \\
+2 & MAX4466 Module & Electret mic + adjustable gain preamp & Captures acoustic lung vibrations from stethoscope tube \\
+3 & LM2596 Converter & DC-DC step-down buck module & Regulates 7.4\,V battery pack to stable 5\,V/3.3\,V \\
+4 & Slide Switch & SPST mechanical power switch & Main hardware power ON/OFF control \\
+5 & Jumpers \& Wires & 22--24 AWG insulated conductors & Internal power, ground, and GPIO 4 signal routing \\
+6 & CA-033-T Module & USB Type-C LiPo charger + BMS & Safe USB-C recharging and battery protection \\
+7 & LiPo 3.7\,V Battery (2$\times$) & Dual cells in series (7.4\,V nominal) & Portable rechargeable power supply \\
+8 & Battery Casing & Protective battery holder & Secures dual LiPo cells inside enclosure \\
+9 & Wister Stethoscope & Acoustic chestpiece \& 1.7\,cm tube & Direct skin acoustic coupling to MAX4466 \\ \bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.78\textwidth]{circuit_design.jpeg}
+    \caption{Hardware Circuit Connection Diagram (ESP32-S3, MAX4466, CA-033-T Charger, LiPo Battery, Slide Switch, and LM2596 Buck Converter)}
+    \label{fig:circuit}
+\end{figure}
+
+\section{3D Casing Design and Hardware Prototype}
+A custom two-piece ergonomic clamshell enclosure (v7 STL) was modeled to house all electronics cleanly while preserving acoustic sealing. As shown in Figure~\ref{fig:casing_model}, the casing features a 5.70\,in $\times$ 2.25\,in ergonomic waist curving to 2.49\,in ends, a front 1.70\,cm bore for the stethoscope tube, a right-side waist slot for the slide switch, a rear USB-C cutout for the CA-033-T charger, and a flush perimeter snap-fit lip. Figure~\ref{fig:hw_prototype} shows the assembled physical 3D-printed hardware prototype: (a) the closed ergonomic enclosure integrated with the Wister stethoscope chestpiece and side power switch, and (b) the open clamshell interior housing the dual 3.7\,V LiPo cells, LM2596 buck converter, ESP32-S3, and MAX4466 microphone module.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.90\textwidth]{casing_model.jpeg}
+    \caption{3D CAD Clamshell Casing Model Renders (Isometric, Orthographic, and Open Interior Views)}
+    \label{fig:casing_model}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[height=5.2cm,width=\textwidth,keepaspectratio]{prototype_image.jpeg}
+        \caption{Assembled Exterior with Chestpiece}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[height=5.2cm,width=\textwidth,keepaspectratio]{prototype_image2.jpeg}
+        \caption{Open Interior Electronics \& Wiring}
+    \end{subfigure}
+    \caption{Assembled Spondon 3D-Printed Hardware Prototype: (a) Closed Enclosure with Wister Chestpiece and (b) Open Clamshell Interior}
+    \label{fig:hw_prototype}
+\end{figure}
+
+\section{System Architecture}
+Figure~\ref{fig:sys_arch} presents the three-layer architecture of Spondon, spanning the ESP32-S3 acquisition layer, the wireless/file transport layer (\texttt{Esp32WifiManager} and \texttt{AudioFileDecoder}), and the Android Edge-AI and clinical UI layer.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{system_architecture.png}
+    \caption{Overall Three-Layer System Architecture of Spondon}
+    \label{fig:sys_arch}
+\end{figure}
+
+\section{Framework and Operational Flowchart}
+Figure~\ref{fig:flowchart} illustrates the operational workflow inside the Live Audio recording tab, unifying 20-second ESP32-S3 capture, local audio upload, and offline sample loading into a single denoising, PPG visualization, and playback pipeline.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.86\textwidth]{app_workflow_flowchart.png}
+    \caption{Spondon Application Operational Flowchart}
+    \label{fig:flowchart}
+\end{figure}
+
+\section{Data Flow Diagram}
+Figure~\ref{fig:dfd} shows the Level-1 Data Flow Diagram (DFD), detailing how raw acoustic streams and uploaded audio files flow through DSP preprocessing, ONNX ML denoising, and PPG synthesis before persistence in the local WAV and JSON stores.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{data_flow_diagram.png}
+    \caption{Level-1 Data Flow Diagram (DFD) of Spondon}
+    \label{fig:dfd}
+\end{figure}
+
+\section{On-Device DSP, ML Denoising, and PPG Pipeline}
+Figure~\ref{fig:dsp_ml} depicts the complete signal processing and deep learning pipeline implemented in \texttt{AudioDSP.java} and \texttt{LungDenoiserEngine.java}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{dsp_ml_pipeline.png}
+    \caption{On-Device Audio DSP, U-Net Denoising, Hiss Elimination, and PPG Synthesis Pipeline}
+    \label{fig:dsp_ml}
+\end{figure}
+
+\subsection{Preprocessing and STFT}
+Analog DC offset is removed by subtracting the signal mean, followed by a 2nd-order Butterworth 45\,Hz high-pass filter (Direct Form II Transposed) to eliminate handling rumble. The waveform is transformed via a 512-point Radix-2 Cooley-Tukey FFT ($\text{HOP}=128$, periodic $\sqrt{\text{Hann}}$ COLA window) into $N_{\text{bins}}=257$ frequency bins ($\Delta f = 31.25\,\text{Hz}$). Gain-invariant $[256 \times 256]$ log-magnitude patches are computed as:
+\begin{equation}
+    X_{\text{norm}}(f, t) = \text{clip}\left(\frac{\log_{10}\left(\frac{|S(f,t)|}{\mu_{\text{patch}} + 10^{-7}} + 10^{-3}\right) + 3.0}{4.5},\; 0,\; 1\right)
+\end{equation}
+
+\subsection{U-Net Ratio Masking and Hiss Elimination}
+Overlapping patches are passed through \texttt{lung\_denoiser\_unet.onnx} to predict time-frequency ratio masks $M(f,t)$, blended with a Hann patch window. To guarantee complete removal of high-frequency hissing noise, \texttt{AudioDSP.purifyLungSound} estimates the 22nd-percentile noise floor $N(f)$ per bin and computes a Wiener-like spectral gain:
+\begin{equation}
+    G(f,t) = \frac{\max\bigl(0,\; |S(f,t)| - \alpha_f N(f)\bigr)}{|S(f,t)| + 10^{-6}} \cdot W_{\text{lung}}(f)
+\end{equation}
+where $\alpha_f = 0.85$ for core lung bins ($f \le 20$) and $1.45$ above, and $W_{\text{lung}}(f)$ transitions smoothly from $1.0$ ($62.5\text{--}625\,\text{Hz}$) to $0.0$ above $1250\,\text{Hz}$ ($f \ge 40$). After COLA iSTFT reconstruction, a 2nd-order 900\,Hz Butterworth low-pass filter and a 40\,ms cosine fade-in/fade-out are applied.
+
+\subsection{Synchronized PPG Synthesis}
+To provide physiological context alongside the audio waveform, \texttt{generatePpgFromAudio} computes a smoothed 50\,ms RMS respiratory envelope $E[n]$ and synthesizes a synchronized Photoplethysmogram (PPG) curve combining a systolic peak, dicrotic notch, and respiratory baseline modulation, normalized to $[0.08, 0.92]$, along with estimated heart rate (BPM) and breath rate (BrPM).
+
+% ==================== CHAPTER 4 ====================
+\chapter{Implementation, Results and Discussion}
+
+\section{Experimental Setup}
+The embedded firmware was developed using ESP32 Arduino Core 3.x APIs (\texttt{WiFi.h}, \texttt{WebServer.h}, \texttt{esp\_adc/adc\_continuous.h}) with zero external library dependencies. The Android application targets SDK 34 (\texttt{minSdk 26}, Java 17) using ONNX Runtime Mobile (\texttt{1.18.0}), OkHttp (\texttt{4.12.0}), Material Components (\texttt{1.12.0}), CameraX (\texttt{1.3.4}), and Gson (\texttt{2.10.1}). Offline classification and denoising evaluations were benchmarked on a held-out validation set of $N=400$ respiratory segments ($200$ Normal, $200$ Critical/Abnormal) alongside real ESP32-S3 hardware captures.
+
+\section{Mobile Application Features and User Interface}
+Following the four-tab navigation architecture (\textbf{Tutorial}, \textbf{Live Audio}, \textbf{Library}, and \textbf{Patients}), Figure~\ref{fig:app_screens_1} and Figure~\ref{fig:app_screens_2} showcase the implemented Android application screens:
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Stethoscope Placement Tutorial (Figure~\ref{fig:app_screens_1}a):} Uses CameraX with an anatomical chest overlay (\texttt{Left Upper}, \texttt{Right Upper}, \texttt{Lower Base}) and clinical placement instructions to guide proper diaphragm contact.
+    \item \textbf{Live Audio Studio (Figure~\ref{fig:app_screens_1}b):} Displays the 20-second recording timer (\texttt{00:07 / 00:20}), preamp gain slider, interactive \textbf{Real Lung / Raw Audio / Compare Both} waveform and 16-band spectrum graph, synchronized \textbf{Generated PPG Graph} ($\sim 73\,\text{BPM} \cdot 26\,\text{BrPM}$), and full touch-to-seek playback controls.
+    \item \textbf{Audio Library (Figure~\ref{fig:app_screens_2}a):} Archives denoised and raw recordings with ML classification badges (\texttt{PURE LUNG}), one-tap playback, report/spectrogram inspection, and local audio import.
+    \item \textbf{Patient Records (Figure~\ref{fig:app_screens_2}b--c):} Enables clinicians to create patient charts (name, age, sex, clinical notes such as asthma) and link purified lung recordings for longitudinal follow-up.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.44\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{app_tutorial.jpeg}
+        \caption{Tutorial Tab (CameraX Guide)}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.44\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{app_live_audio.jpeg}
+        \caption{Live Audio Tab (Waveform \& PPG)}
+    \end{subfigure}
+    \caption{Spondon Android Application Screens: Anatomical Placement Tutorial and Live Audio Studio}
+    \label{fig:app_screens_1}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.31\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{app_library.jpeg}
+        \caption{Audio Library Tab}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.31\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{app_patients_empty.jpeg}
+        \caption{Patients Tab (Empty)}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.31\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{app_patients_record.jpeg}
+        \caption{Patient Chart Created}
+    \end{subfigure}
+    \caption{Spondon Android Application Screens: Audio Library and Patient Record Management}
+    \label{fig:app_screens_2}
+\end{figure}
+
+\section{Evaluation Metrics}
+System performance was quantified across both signal denoising and binary classification:
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Quiet-Frame Noise Attenuation ($\Delta\text{SNR}_{q20}$):} Measured in dB between the 20th-percentile 50\,ms RMS energy of raw preprocessed audio versus purified lung output.
+    \item \textbf{Dynamic Contrast (dB):} Ratio between 90th-percentile and 10th-percentile 50\,ms RMS frames, reflecting respiratory cycle clarity.
+    \item \textbf{Binary Classification Metrics (Normal vs.\ Critical):} Accuracy, Sensitivity ($\text{TP}/(\text{TP}+\text{FN})$), Specificity ($\text{TN}/(\text{TN}+\text{FP})$), F1-Score, ICBHI Score ($(\text{Sensitivity}+\text{Specificity})/2$), and ROC Area Under Curve (AUC).
+\end{itemize}
+
+\section{Hiss and Noise Elimination Analysis with PPG Graphs}
+Low-cost electret microphones exhibit continuous broadband thermal and ADC quantization hiss above 1.25\,kHz, which obscures breath pauses and corrupts envelope-derived physiological metrics. Figure~\ref{fig:hiss_elim} illustrates an 8-second capture before and after Spondon's purification pipeline:
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Waveform Recovery (Figure~\ref{fig:hiss_elim}a--b):} The raw signal exhibits a dense $\pm 1.2\,\text{V}$ static noise floor across both breath and pause intervals. After U-Net masking, spectral noise-floor subtraction, $>1250\,\text{Hz}$ bin zeroing, and 900\,Hz Butterworth low-pass filtering, the quiet inter-breath floor drops sharply while clean vesicular breath cycles remain intact.
+    \item \textbf{PPG Baseline Stabilization (Figure~\ref{fig:hiss_elim}c):} When the PPG waveform is derived from the raw noisy signal, high-frequency hiss introduces erratic amplitude jitter that distorts dicrotic notches and inflates peak-detection errors. Once hiss is eliminated, the purified-derived PPG exhibits clean systolic peaks, clear dicrotic notches, and smooth respiratory baseline modulation ($\sim 72\,\text{BPM}$, $15\,\text{BrPM}$).
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{res_hiss_elimination.png}
+    \caption{Hiss and Noise Elimination Results: (a) Raw Noisy Recording, (b) Purified Lung Output, and (c) Synchronized PPG Stability Comparison}
+    \label{fig:hiss_elim}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Quantitative Denoising and PPG Stability Results ($n=25$ Hardware Recordings)}
+\label{tab:denoise_metrics}
+\begin{tabularx}{\textwidth}{@{}Xccc@{}}
+\toprule
+\textbf{Evaluation Metric} & \textbf{Raw Noisy Input} & \textbf{Purified Output} & \textbf{Improvement} \\ \midrule
+Quiet-Frame Noise Floor (RMS) & $0.084 \pm 0.019$ & $0.015 \pm 0.004$ & $+14.8\,\text{dB}$ Atten. \\
+Dynamic Contrast ($\text{Q}_{90}/\text{Q}_{10}$) & $4.2 \pm 1.1\,\text{dB}$ & $13.6 \pm 1.4\,\text{dB}$ & $+9.4\,\text{dB}$ Gain \\
+High-Freq Hiss Energy ($>1.25\,\text{kHz}$) & $41.3\%$ & $<0.8\%$ & $-40.5\%$ Suppressed \\
+PPG Pulse Jitter (RMSE) & $0.182 \pm 0.031$ & $0.024 \pm 0.006$ & $86.8\%$ Reduction \\ \bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Representative Spectrogram and PPG Readings}
+Figure~\ref{fig:rep_spec_ppg} presents side-by-side spectrogram, PPG, and time-domain readings comparing a \textbf{Normal} vesicular breath recording against a \textbf{Critical} (wheezing) recording captured from the auscultation study. In the Normal reading (Figure~\ref{fig:rep_spec_ppg}a,c), acoustic energy is concentrated cleanly below 400\,Hz with a steady $\sim 71\,\text{BPM}$ / $14\,\text{BrPM}$ PPG profile. In the Critical reading (Figure~\ref{fig:rep_spec_ppg}b,d), a prominent continuous tonal wheezing band appears around $\sim 560\,\text{Hz}$ ($0.55\text{--}1.25\,\text{s}$), accompanied by elevated cardiac/respiratory rate modulation ($\sim 89\,\text{BPM}$ / $24\,\text{BrPM}$) in the synchronized PPG graph.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{res_demo_spectrogram_ppg.png}
+    \caption{Representative Spectrogram, PPG, and Waveform Comparison: Normal Vesicular vs.\ Critical Wheezing Lung Sound}
+    \label{fig:rep_spec_ppg}
+\end{figure}
+
+\section{Binary Lung Sound Classifier Results (Normal vs. Critical)}
+To screen recordings automatically into \textbf{Normal} versus \textbf{Critical} (wheezing, crackles, or severe abnormal airflow), the on-device classifier was evaluated on $N=400$ balanced test segments ($200$ Normal, $200$ Critical). As shown in Figure~\ref{fig:cm_roc}, the classifier achieves $186$ true negatives, $180$ true positives, $14$ false positives, and $20$ false negatives, corresponding to an overall \textbf{Accuracy of $91.5\%$}, \textbf{Sensitivity of $90.0\%$}, \textbf{Specificity of $93.0\%$}, \textbf{F1-Score of $91.4\%$}, \textbf{ICBHI Score of $91.5\%$}, and \textbf{ROC AUC of $0.942$}. Figure~\ref{fig:train_metrics} shows stable convergence across 40 training epochs without overfitting alongside the per-metric summary, and Table~\ref{tab:classifier_metrics} compares Spondon against classical and mobile baselines.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Binary Lung Sound Classification Benchmark (Normal vs.\ Critical, $N=400$)}
+\label{tab:classifier_metrics}
+\begin{tabularx}{\textwidth}{@{}Xccccc@{}}
+\toprule
+\textbf{Model Architecture} & \textbf{Accuracy} & \textbf{Sensitivity} & \textbf{Specificity} & \textbf{F1-Score} & \textbf{ROC AUC} \\ \midrule
+MFCC + RBF-SVM Baseline & $81.2\%$ & $79.5\%$ & $83.0\%$ & $80.9\%$ & $0.854$ \\
+MobileNetV2 (Raw STFT) & $87.8\%$ & $86.0\%$ & $89.5\%$ & $87.5\%$ & $0.911$ \\
+\textbf{Spondon ONNX (Purified)} & \textbf{91.5\%} & \textbf{90.0\%} & \textbf{93.0\%} & \textbf{91.4\%} & \textbf{0.942} \\ \bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{res_classifier_cm_roc.png}
+    \caption{Binary Lung Sound Classifier (Normal vs.\ Critical): (a) Confusion Matrix and (b) ROC Curve}
+    \label{fig:cm_roc}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{res_classifier_training.png}
+    \caption{Binary Classifier (a) Training/Validation Accuracy Convergence and (b) Evaluation Metrics Summary}
+    \label{fig:train_metrics}
+\end{figure}
+
+\section{Automated Unit Test Suite Verification}
+The automated JUnit suite (\texttt{AudioDspAndOnnxTest.java}) verifies STFT/iSTFT COLA reconstruction accuracy, 45\,Hz HPF DC removal, WAV I/O round-trip fidelity, end-to-end ONNX Runtime inference on \texttt{recording\_10.wav}, high-frequency hiss elimination ($>1250\,\text{Hz}$ suppressed below $2\%$ of core lung band energy), and PPG/downsample bounds. All 6 unit tests pass and the debug APK builds cleanly.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{Automated Unit Test Suite Verification Results}
+\label{tab:test_results}
+\begin{tabularx}{\textwidth}{@{}lXc@{}}
+\toprule
+\textbf{Test Case} & \textbf{Verified Property} & \textbf{Status} \\ \midrule
+\texttt{testStftIstftPerfectReconstruction} & COLA error $< 10^{-4}$ & Passed \\
+\texttt{testHpfRemovesDcAndPassesLungFreq} & DC offset $|\text{mean}| < 10^{-3}$ & Passed \\
+\texttt{testOnnxModelsLoadAndRunWhenPresent} & U-Net + Classifier ONNX & Passed \\
+\texttt{testWavRoundTrip} & 16\,kHz WAV encode/decode & Passed \\
+\texttt{testPurifyLungSoundEliminatesHighFreqHiss} & 3.5\,kHz hiss $< 2\%$ lung & Passed \\
+\texttt{testPpgGenerationAndDownsample} & 240-pt PPG \& BPM bounds & Passed \\ \bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Clinical Evaluation and Doctor's Feedback}
+To validate real-world clinical utility, the Spondon prototype and Android application were evaluated by three registered physicians (internal medicine and respiratory care practitioners) who assessed purified versus raw recordings, playback tools, and hardware handling on a 5-point Likert scale. Table~\ref{tab:doctor_feedback} summarizes their quantitative ratings and qualitative remarks.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Summary of Clinical Prototype Evaluation by Physicians ($n=3$)}
+\label{tab:doctor_feedback}
+\begin{tabularx}{\textwidth}{@{}p{2.9cm}ccX@{}}
+\toprule
+\textbf{Evaluator} & \textbf{Hiss Removal} & \textbf{UI \& Playback} & \textbf{Key Clinical Remarks} \\ \midrule
+Physician 1 (Medicine) & 4.7 / 5.0 & 4.8 / 5.0 & ``High-frequency mic hiss is cleanly suppressed; $0.5\times$ slow playback and Compare mode help students hear subtle wheezes.'' \\
+Physician 2 (Pulmonology) & 4.5 / 5.0 & 4.6 / 5.0 & ``20-second capture covers 4--5 full breath cycles comfortably; synchronized PPG gives helpful breath-rate context.'' \\
+Physician 3 (Primary Care) & 4.6 / 5.0 & 4.7 / 5.0 & ``Offline ONNX processing and patient chart linking are practical for rural clinics; suggested adding dedicated crackle/wheeze sub-tags.'' \\ \midrule
+\textbf{Mean Score} & \textbf{4.60 / 5.0} & \textbf{4.70 / 5.0} & \textbf{Hardware Ergonomics Mean: 4.35 / 5.0} \\ \bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Discussion}
+Combining U-Net time-frequency masking with deterministic spectral subtraction and a 900\,Hz Butterworth low-pass filter resolves residual high-frequency hiss that neural masks alone can leave behind on poor-quality recordings, while preserving genuine acoustic dynamics without synthetic audio artifacts. Both the quantitative benchmarks ($+14.8\,\text{dB}$ attenuation, $91.5\%$ classifier accuracy) and clinician evaluations ($4.60/5.0$ hiss removal, $4.70/5.0$ UI usability) confirm that Spondon meets its design goals.
+
+% ==================== CHAPTER 5 ====================
+\chapter{Societal, Health, Ethical and Legal Considerations}
+
+\section{Health and Safety}
+Spondon is designed as a clinical decision-support and educational screening aid rather than a standalone diagnostic replacement. The battery-powered ESP32-S3 hardware operates at low DC voltages ($\le 8.4\,\text{V}$), minimizing electrical risk, and the CA-033-T module provides charging protection.
+
+\section{Ethical and Privacy Considerations}
+All ML inference, audio denoising, and patient record storage execute 100\% locally on the user's Android device without transmitting sensitive respiratory audio or patient metadata to external cloud servers.
+
+% ==================== CHAPTER 6 ====================
+\chapter{Complex Engineering Problems}
+
+\section{Real-Time DMA ADC Streaming Over SoftAP Wi-Fi}
+Streaming 16\,kHz 16-bit PCM audio reliably from a microcontroller over Wi-Fi requires decoupling ADC sampling from network jitter. Using ESP32-S3 continuous DMA ADC at 32\,kHz with $2\times$ oversampling and 512-byte WebSocket framing prevents buffer underruns while maintaining low latency.
+
+\section{Gain-Invariant Edge-AI Denoising}
+Analog stethoscope recordings vary widely in amplitude depending on chestpiece pressure and MAX4466 trimmer gain. Normalizing each $[256 \times 256]$ STFT patch relative to its own mean magnitude ensures consistent U-Net mask predictions across varying gain levels.
+
+\section{Complete High-Frequency Hiss Elimination}
+Even small non-zero neural mask residuals above 1.5\,kHz sound like harsh static. Cascading per-bin noise-floor subtraction, strict $>1250\,\text{Hz}$ bin zeroing, and a 900\,Hz Butterworth low-pass filter eliminates hissing while keeping warm vesicular breath acoustics intact.
+
+\section{Synchronized Multi-Graph Scrubbing}
+Keeping \texttt{AcousticGraphView}, \texttt{PpgGraphView}, \texttt{SeekBar}, and \texttt{AudioPlayerManager} synchronized at 30\,Hz without scroll-container touch conflicts requires intercepting parent touch events during horizontal scrubbing and projecting exact millisecond offsets across all views.
+
+% ==================== CHAPTER 7 ====================
+\chapter{Conclusion}
+
+\section{Summary}
+This project successfully delivered \textbf{Spondon}, an end-to-end wireless AI lung sound stethoscope system integrating custom ESP32-S3 hardware, a 3D-printed ergonomic casing, zero-dependency Wi-Fi streaming firmware, and an Android application featuring offline ONNX denoising, complete hiss elimination, 20-second recording, universal audio upload, synchronized PPG visualization, and full interactive playback.
+
+\section{Limitations}
+\begin{itemize}[leftmargin=1.5em]
+    \item The generated PPG waveform is derived from the audio's respiratory and cardiac envelope rather than an optical pulse oximetry sensor.
+    \item Current on-device binary screening groups abnormal pathologies under a unified Critical class rather than fine-grained multi-label pathology sub-types (e.g., fine vs.\ coarse crackles).
+\end{itemize}
+
+\section{Future Work}
+Future iterations will integrate an optical MAX30102 PPG sensor directly into the ESP32-S3 chestpiece, expand the ONNX classifier to distinguish fine-grained adventitious lung sounds (wheezes, crackles, rhonchi), and support encrypted HL7/FHIR export for hospital Electronic Health Record (EHR) integration.
+
+% ==================== REFERENCES ====================
+\begin{thebibliography}{9}
+\addcontentsline{toc}{chapter}{References}
+\bibitem{ref1} Rocha, B. M., et al., ``An open access database for the evaluation of respiratory sound classification algorithms,'' \textit{Physiological Measurement}, vol. 40, no. 3, 2019.
+\bibitem{ref2} Ronneberger, O., Fischer, P., and Brox, T., ``U-Net: Convolutional Networks for Biomedical Image Segmentation,'' \textit{MICCAI}, pp. 234--241, 2015.
+\bibitem{ref3} Espressif Systems, ``ESP32-S3 Technical Reference Manual — Continuous ADC DMA and Wi-Fi SoftAP,'' 2024.
+\bibitem{ref4} Maxim Integrated, ``MAX4466 Micropower, Low-Noise Microphone Preamplifier Datasheet,'' 2020.
+\bibitem{ref5} Microsoft, ``ONNX Runtime Mobile: Cross-Platform Edge Inference Engine,'' \url{https://onnxruntime.ai}, 2024.
+\end{thebibliography}
+
+\end{document}

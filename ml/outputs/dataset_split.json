@@ -1,0 +1,23 @@
+{
+  "train": {
+    "recordings": 1189,
+    "patients": 171,
+    "normal": 891,
+    "critical": 298,
+    "hours": 3.62
+  },
+  "val": {
+    "recordings": 325,
+    "patients": 35,
+    "normal": 243,
+    "critical": 82,
+    "hours": 0.96
+  },
+  "test": {
+    "recordings": 258,
+    "patients": 37,
+    "normal": 169,
+    "critical": 89,
+    "hours": 0.8
+  }
+}

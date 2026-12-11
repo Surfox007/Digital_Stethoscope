@@ -1,0 +1,17 @@
+# Build outputs and local machine files
+.gradle/
+build/
+app/build/
+local.properties
+.idea/
+*.iml
+.DS_Store
+# LaTeX build files
+report/*.aux
+report/*.log
+report/*.toc
+report/*.lof
+report/*.lot
+report/*.out
+# Python
+__pycache__/

@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Digital Stethoscope</string>
+    <string name="app_subtitle">Wireless Lung Auscultation</string>
+    <string name="badge_on_device">Not connected</string>
+    <string name="badge_esp_connected">Device connected</string>
+
+    <string name="nav_tutorial">Tutorial</string>
+    <string name="nav_live_audio">Live Audio</string>
+    <string name="nav_library">Library</string>
+    <string name="nav_patients">Patients</string>
+
+    <!-- Tutorial -->
+    <string name="tutorial_title">Placement guide</string>
+    <string name="tutorial_subtitle">Use the front camera to see where to place the chest-piece.</string>
+    <string name="btn_enable_camera">Enable camera guide</string>
+    <string name="camera_perm_required">Camera permission needed</string>
+    <string name="camera_perm_hint">Tap Enable camera guide to show the placement overlay.</string>
+    <string name="camera_active_title">Placement guide active</string>
+    <string name="camera_active_hint">Line up the blue target ring with the chest area shown.</string>
+    <string name="tips_header">Placement tips</string>
+    <string name="tips_body">1. Skin contact: place the chest-piece on bare skin, not over clothing.\n2. Steady pressure: press firmly and evenly to seal air gaps and reduce rubbing noise.\n3. Steady breathing: breathe in and out deeply through an open mouth during the 20 s recording.</string>
+    <string name="btn_ready_live">Continue to recording</string>
+
+    <!-- Live Audio -->
+    <string name="live_title">Live Audio</string>
+    <string name="live_subtitle">Record a lung sound and remove the noise on the phone.</string>
+    <string name="live_signal_idle">Signal --</string>
+    <string name="step_connect">Connect device</string>
+    <string name="live_or_file">No device? Use a saved recording instead.</string>
+    <string name="btn_upload_file">Upload file</string>
+    <string name="btn_sample">Sample</string>
+    <string name="step_position">Chest position</string>
+    <string name="step_record">Record</string>
+    <string name="record_hint_idle">Connect the stethoscope, then record 20 s</string>
+    <string name="step_waveform">Waveform</string>
+    <string name="graph_tip">Tap or drag on the graph to play from that point.</string>
+    <string name="breath_envelope_title">PPG · Breathing envelope</string>
+    <string name="breath_rate_unknown">Breathing rate: --</string>
+    <string name="breath_envelope_hint">Loudness over time, measured from the recording. Hills are breaths, valleys are pauses.</string>
+    <string name="step_clean">Remove noise</string>
+    <string name="denoise_summary_idle">Record 20 s or load a file, then tap Remove Noise to get the clean lung sound.</string>
+    <string name="denoise_summary_ready">Audio loaded. Tap Remove Noise to clean it.</string>
+    <string name="player_title">Player</string>
+    <string name="btn_connect_esp">Connect stethoscope</string>
+    <string name="btn_disconnect_esp">Disconnect</string>
+    <string name="btn_start_rec">Start recording</string>
+    <string name="btn_stop_rec">Stop recording</string>
+    <string name="btn_remove_noise">Remove Noise</string>
+    <string name="help_stethoscope_q">Need help placing the stethoscope?</string>
+    <string name="open_tutorial">Placement guide</string>
+
+    <!-- Library -->
+    <string name="library_title">Library</string>
+    <string name="library_subtitle">Saved recordings, raw and cleaned.</string>
+    <string name="btn_import_audio">Import audio</string>
+    <string name="empty_library">No recordings yet.\nRecord on the Live Audio tab or import a WAV file.</string>
+
+    <!-- Patients -->
+    <string name="patients_title">Patients</string>
+    <string name="patients_subtitle">Keep clinical notes and lung recordings together.</string>
+    <string name="btn_add_patient">Add patient</string>
+    <string name="empty_patients">No patients yet. Add a patient to start a record.</string>
+</resources>

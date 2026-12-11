@@ -1,0 +1,23 @@
+{
+ "0": {
+  "U-Net only": 6.7836865788194975,
+  "U-Net + band limit": 7.001514919964491,
+  "hiss(profile) -> U-Net": 4.331741282115182,
+  "mask product": 3.85134899778014,
+  "max(mask, hiss gain) x band": 7.036467360249738
+ },
+ "5": {
+  "U-Net only": 11.041358672557488,
+  "U-Net + band limit": 11.412932821118142,
+  "hiss(profile) -> U-Net": 8.54314197519218,
+  "mask product": 8.210194122417622,
+  "max(mask, hiss gain) x band": 11.482912118623538
+ },
+ "10": {
+  "U-Net only": 14.452003639308284,
+  "U-Net + band limit": 15.155271523080636,
+  "hiss(profile) -> U-Net": 12.067380909483056,
+  "mask product": 11.81410298698914,
+  "max(mask, hiss gain) x band": 15.186990875935061
+ }
+}

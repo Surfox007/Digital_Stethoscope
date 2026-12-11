@@ -1,0 +1,3 @@
+0 {'U-Net only': 6.36, 'U-Net + band limit': 6.56, 'spectral suppression -> U-Net': 3.6}
+5 {'U-Net only': 10.6, 'U-Net + band limit': 10.93, 'spectral suppression -> U-Net': 6.42}
+10 {'U-Net only': 14.54, 'U-Net + band limit': 15.23, 'spectral suppression -> U-Net': 8.59}

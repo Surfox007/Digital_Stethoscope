@@ -1,0 +1,32 @@
+params 293970 device mps
+epoch  1 loss 0.709 acc 0.508 | val AUC 0.660 acc@0.5 0.615 score 0.629 @thr 0.51 36s
+epoch  2 loss 0.701 acc 0.533 | val AUC 0.687 acc@0.5 0.428 score 0.666 @thr 0.52 39s
+epoch  3 loss 0.700 acc 0.512 | val AUC 0.698 acc@0.5 0.594 score 0.664 @thr 0.56 36s
+epoch  4 loss 0.698 acc 0.529 | val AUC 0.667 acc@0.5 0.252 score 0.631 @thr 0.65 35s
+epoch  5 loss 0.700 acc 0.510 | val AUC 0.578 acc@0.5 0.748 score 0.500 @thr 0.05 46s
+epoch  6 loss 0.698 acc 0.507 | val AUC 0.634 acc@0.5 0.363 score 0.586 @thr 0.51 40s
+epoch  7 loss 0.698 acc 0.517 | val AUC 0.676 acc@0.5 0.748 score 0.606 @thr 0.45 37s
+epoch  8 loss 0.698 acc 0.491 | val AUC 0.692 acc@0.5 0.600 score 0.672 @thr 0.51 36s
+epoch  9 loss 0.697 acc 0.503 | val AUC 0.632 acc@0.5 0.252 score 0.591 @thr 0.59 36s
+epoch 10 loss 0.696 acc 0.503 | val AUC 0.629 acc@0.5 0.486 score 0.618 @thr 0.51 36s
+epoch 11 loss 0.688 acc 0.545 | val AUC 0.534 acc@0.5 0.252 score 0.554 @thr 0.62 36s
+epoch 12 loss 0.684 acc 0.556 | val AUC 0.569 acc@0.5 0.643 score 0.615 @thr 0.53 35s
+epoch 13 loss 0.688 acc 0.546 | val AUC 0.609 acc@0.5 0.735 score 0.621 @thr 0.50 36s
+epoch 14 loss 0.683 acc 0.556 | val AUC 0.627 acc@0.5 0.345 score 0.645 @thr 0.58 36s
+epoch 15 loss 0.674 acc 0.594 | val AUC 0.589 acc@0.5 0.754 score 0.608 @thr 0.37 36s
+epoch 16 loss 0.671 acc 0.588 | val AUC 0.632 acc@0.5 0.742 score 0.623 @thr 0.46 37s
+epoch 17 loss 0.657 acc 0.603 | val AUC 0.648 acc@0.5 0.751 score 0.634 @thr 0.39 36s
+epoch 18 loss 0.663 acc 0.604 | val AUC 0.668 acc@0.5 0.511 score 0.641 @thr 0.57 39s
+epoch 19 loss 0.649 acc 0.629 | val AUC 0.630 acc@0.5 0.274 score 0.627 @thr 0.82 38s
+epoch 20 loss 0.661 acc 0.600 | val AUC 0.673 acc@0.5 0.406 score 0.675 @thr 0.60 37s
+epoch 21 loss 0.653 acc 0.620 | val AUC 0.664 acc@0.5 0.532 score 0.633 @thr 0.60 36s
+epoch 22 loss 0.654 acc 0.632 | val AUC 0.686 acc@0.5 0.517 score 0.663 @thr 0.57 36s
+epoch 23 loss 0.645 acc 0.632 | val AUC 0.677 acc@0.5 0.286 score 0.651 @thr 0.70 35s
+epoch 24 loss 0.641 acc 0.635 | val AUC 0.727 acc@0.5 0.763 score 0.686 @thr 0.39 35s
+epoch 25 loss 0.642 acc 0.644 | val AUC 0.745 acc@0.5 0.655 score 0.688 @thr 0.58 39s
+epoch 26 loss 0.628 acc 0.655 | val AUC 0.757 acc@0.5 0.772 score 0.697 @thr 0.42 36s
+epoch 27 loss 0.631 acc 0.647 | val AUC 0.755 acc@0.5 0.637 score 0.695 @thr 0.60 37s
+epoch 28 loss 0.634 acc 0.637 | val AUC 0.757 acc@0.5 0.695 score 0.702 @thr 0.44 36s
+epoch 29 loss 0.625 acc 0.659 | val AUC 0.770 acc@0.5 0.711 score 0.707 @thr 0.46 35s
+epoch 30 loss 0.618 acc 0.671 | val AUC 0.769 acc@0.5 0.729 score 0.703 @thr 0.44 35s
+best val AUC 0.7696476964769648

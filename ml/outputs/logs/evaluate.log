@@ -1,0 +1,22 @@
+SNR 0 dB:
+   noisy input                    SI-SDR  -5.22 dB   SNR  -5.33 dB
+   band-pass only                 SI-SDR  -1.90 dB   SNR  -1.91 dB
+   spectral suppression           SI-SDR   2.34 dB   SNR   4.50 dB
+   old U-Net (v1)                 SI-SDR  -2.14 dB   SNR   0.97 dB
+   new U-Net only                 SI-SDR   6.24 dB   SNR   7.54 dB
+   app pipeline (U-Net + band)    SI-SDR   6.45 dB   SNR   7.74 dB
+SNR 5 dB:
+   noisy input                    SI-SDR  -0.25 dB   SNR  -0.34 dB
+   band-pass only                 SI-SDR   3.11 dB   SNR   3.11 dB
+   spectral suppression           SI-SDR   5.60 dB   SNR   6.65 dB
+   old U-Net (v1)                 SI-SDR   3.03 dB   SNR   4.17 dB
+   new U-Net only                 SI-SDR   9.86 dB   SNR  10.52 dB
+   app pipeline (U-Net + band)    SI-SDR  10.21 dB   SNR  10.88 dB
+SNR 10 dB:
+   noisy input                    SI-SDR   4.72 dB   SNR   4.63 dB
+   band-pass only                 SI-SDR   8.08 dB   SNR   8.08 dB
+   spectral suppression           SI-SDR   7.98 dB   SNR   8.46 dB
+   old U-Net (v1)                 SI-SDR   8.34 dB   SNR   8.49 dB
+   new U-Net only                 SI-SDR  13.58 dB   SNR  13.80 dB
+   app pipeline (U-Net + band)    SI-SDR  14.27 dB   SNR  14.53 dB
+saved /Users/aurnob/Desktop/Freelance/CLAUDE/Sufian/SpondonApp/ml/outputs/results.json

@@ -1,0 +1,10 @@
+ESP32S3
+MAX4466 (Microphone module)
+LM2596(step down voltage converter)
+Switch
+Jumpers and wires
+CA-033-T Type C Charger Module
+LiPo 3.7V battery(2x)
+battery casing 
+stethoscope chestpiece and tube(wister stethoscope)
+
